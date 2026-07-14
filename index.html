@@ -124,7 +124,15 @@
             pointer-events: none;
         }
         .hud-top > * { pointer-events: auto; }
+        .hud-left { display: flex; align-items: center; gap: 12px; }
         .logo { font-family: var(--mono); font-weight: 600; font-size: 14px; letter-spacing: .04em; display: flex; align-items: center; gap: 9px; }
+        .wip {
+            font-family: var(--mono); font-size: 9.5px; letter-spacing: .14em; text-transform: uppercase;
+            color: var(--edu); border: 1px solid rgba(217, 164, 65, .35); background: rgba(217, 164, 65, .09);
+            border-radius: 40px; padding: 5px 11px; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px;
+        }
+        .wip i { font-size: 9px; animation: blink 2.4s infinite; }
+        @media (max-width: 720px) { .wip { font-size: 8px; padding: 4px 8px; letter-spacing: .1em; } }
         .logo .b { color: var(--role); }
         .logo .dotlive { width: 8px; height: 8px; border-radius: 50%; background: var(--skill); box-shadow: 0 0 10px var(--skill); animation: blink 2.2s infinite; }
         @keyframes blink { 50% { opacity: .35; } }
@@ -307,7 +315,10 @@
 
     <!-- HUD -->
     <div class="hud-top">
-        <a href="#" class="logo" id="logoHome"><span class="dotlive"></span> garv<span class="b">://</span>graph</a>
+        <div class="hud-left">
+            <a href="#" class="logo" id="logoHome"><span class="dotlive"></span> garv<span class="b">://</span>graph</a>
+            <span class="wip"><i class="fa-solid fa-wrench"></i> work in progress</span>
+        </div>
         <div class="search">
             <i class="fa-solid fa-magnifying-glass"></i>
             <input id="search" autocomplete="off" spellcheck="false" placeholder="MATCH (n) WHERE n ~ 'fastapi' …  search the graph">
@@ -615,17 +626,47 @@
 
             const neighborsOf = n => new Set(n ? n.adj.concat(n) : []);
 
+            const pointers = new Map();      // active touch/mouse pointers
+            let pinch = null;                // { d0, zoom0 } while two fingers down
+            const dist2 = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+            const midpt = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+
             canvas.addEventListener('pointerdown', e => {
                 canvas.setPointerCapture(e.pointerId);
+                pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+                if (pointers.size === 2) {
+                    // second finger → pinch-zoom; cancel any pending drag/pan/tap
+                    dragNode = null; panning = false; downNode = null; moved = true;
+                    const [a, b] = [...pointers.values()];
+                    pinch = { d0: dist2(a, b) || 1, zoom0: cam.zoom };
+                    return;
+                }
+                if (pointers.size !== 1) return;
                 downX = e.clientX; downY = e.clientY; moved = false;
                 const n = nodeAt(e.clientX, e.clientY);
                 downNode = n;
-                if (n) { dragNode = n; reheat(0.4); }
+                if (e.pointerType === 'touch') {
+                    // touch: finger pans, a still tap selects — never accidentally drags a node
+                    panning = true; panSX = e.clientX; panSY = e.clientY; panCX = cam.x; panCY = cam.y;
+                } else if (n) { dragNode = n; reheat(0.4); }
                 else { panning = true; panSX = e.clientX; panSY = e.clientY; panCX = cam.x; panCY = cam.y; }
                 cursor.classList.add('grab');
             });
+
             canvas.addEventListener('pointermove', e => {
-                if (!moved && (Math.abs(e.clientX - downX) > 4 || Math.abs(e.clientY - downY) > 4)) moved = true;
+                if (pointers.has(e.pointerId)) pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+                if (pinch && pointers.size >= 2) {
+                    const [a, b] = [...pointers.values()];
+                    const m = midpt(a, b);
+                    const [wx, wy] = toWorld(m.x, m.y);
+                    cam.zoom = cam.tzoom = Math.max(0.28, Math.min(3.2, pinch.zoom0 * dist2(a, b) / pinch.d0));
+                    const [nsx, nsy] = toScreen(wx, wy);           // keep pinch midpoint anchored
+                    cam.x = cam.tx = cam.x + (nsx - m.x) / cam.zoom;
+                    cam.y = cam.ty = cam.y + (nsy - m.y) / cam.zoom;
+                    return;
+                }
+                const th = e.pointerType === 'touch' ? 14 : 4;
+                if (!moved && (Math.abs(e.clientX - downX) > th || Math.abs(e.clientY - downY) > th)) moved = true;
                 if (dragNode) {
                     const [wx, wy] = toWorld(e.clientX, e.clientY);
                     dragNode.x = wx; dragNode.y = wy; dragNode.vx = 0; dragNode.vy = 0;
@@ -638,7 +679,11 @@
                     if (n !== hoverNode) { hoverNode = n; cursor.classList.toggle('hov', !!n); }
                 }
             });
+
             function endPointer(e) {
+                pointers.delete(e.pointerId);
+                if (pointers.size < 2) pinch = null;
+                if (pointers.size > 0) { moved = true; return; } // fingers still down (e.g. after pinch) → no tap-select
                 if (downNode && !moved) selectNode(downNode);
                 dragNode = null; panning = false; cursor.classList.remove('grab');
                 downNode = null;
