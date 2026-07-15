@@ -131,8 +131,33 @@
             color: var(--edu); border: 1px solid rgba(217, 164, 65, .35); background: rgba(217, 164, 65, .09);
             border-radius: 40px; padding: 5px 11px; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px;
         }
+        .wip { position: relative; }
         .wip i { font-size: 9px; animation: blink 2.4s infinite; }
         @media (max-width: 720px) { .wip { font-size: 8px; padding: 4px 8px; letter-spacing: .1em; } }
+
+        /* popup emerging from the WIP badge on entry */
+        .wip-pop {
+            position: absolute; top: calc(100% + 12px); left: 0; z-index: 300;
+            width: min(250px, 74vw); padding: 12px 14px; border-radius: 12px;
+            background: linear-gradient(140deg, rgba(217, 164, 65, .16), rgba(139, 92, 246, .16)), var(--panel);
+            border: 1px solid rgba(217, 164, 65, .4); color: var(--ink);
+            font-family: 'Inter', sans-serif; font-size: 12.5px; font-weight: 500; line-height: 1.5;
+            letter-spacing: 0; text-transform: none; white-space: normal;
+            backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+            box-shadow: 0 18px 40px rgba(0, 0, 0, .5);
+            opacity: 0; transform: translateY(-6px) scale(.94); transform-origin: top left;
+            pointer-events: none; visibility: hidden;
+        }
+        .wip-pop i { color: var(--edu); animation: none; font-size: 12.5px; margin-right: 4px; }
+        .wip-pop::before {
+            content: ''; position: absolute; top: -6px; left: 22px; width: 11px; height: 11px;
+            background: rgba(217, 164, 65, .16); border-left: 1px solid rgba(217, 164, 65, .4);
+            border-top: 1px solid rgba(217, 164, 65, .4); transform: rotate(45deg);
+            backdrop-filter: blur(14px);
+        }
+        .wip-pop.show { opacity: 1; transform: none; visibility: visible; pointer-events: auto; cursor: pointer; animation: wipIn .5s var(--ease); }
+        .wip-pop.hide { opacity: 0; transform: translateY(-6px) scale(.96); transition: opacity .5s, transform .5s; }
+        @keyframes wipIn { 0% { opacity: 0; transform: translateY(-8px) scale(.88); } 60% { transform: translateY(0) scale(1.02); } 100% { opacity: 1; transform: none; } }
         .logo .b { color: var(--role); }
         .logo .dotlive { width: 8px; height: 8px; border-radius: 50%; background: var(--skill); box-shadow: 0 0 10px var(--skill); animation: blink 2.2s infinite; }
         @keyframes blink { 50% { opacity: .35; } }
@@ -329,7 +354,9 @@
     <div class="hud-top">
         <div class="hud-left">
             <a href="#" class="logo" id="logoHome"><span class="dotlive"></span> garv<span class="b">://</span>graph</a>
-            <span class="wip"><i class="fa-solid fa-wrench"></i> work in progress</span>
+            <span class="wip" id="wip"><i class="fa-solid fa-wrench"></i> work in progress
+                <span class="wip-pop" id="wipPop"><i class="fa-solid fa-robot"></i> Garv's agent is working on this website, not yet updated!</span>
+            </span>
         </div>
         <div class="search">
             <i class="fa-solid fa-magnifying-glass"></i>
@@ -658,10 +685,8 @@
                 downX = e.clientX; downY = e.clientY; moved = false;
                 const n = nodeAt(e.clientX, e.clientY);
                 downNode = n;
-                if (e.pointerType === 'touch') {
-                    // touch: finger pans, a still tap selects — never accidentally drags a node
-                    panning = true; panSX = e.clientX; panSY = e.clientY; panCX = cam.x; panCY = cam.y;
-                } else if (n) { dragNode = n; reheat(0.4); }
+                // finger/mouse on a node drags it; on empty space pans. A still tap (no move) selects.
+                if (n) { dragNode = n; reheat(0.4); }
                 else { panning = true; panSX = e.clientX; panSY = e.clientY; panCX = cam.x; panCY = cam.y; }
                 cursor.classList.add('grab');
             });
@@ -1038,7 +1063,12 @@
             ];
             const startId = new URLSearchParams(location.search).get('node');
             const startNode = nodeById[startId] || nodeById.garv;
-            function intro() { fitView(false, true); setTimeout(() => selectNode(startNode), reduce ? 0 : 620); }
+            function intro() {
+                fitView(false, true);
+                // mobile: land on the graph (panel is full-screen there); open a node only if deep-linked
+                if (isMobile && !startId) return;
+                setTimeout(() => selectNode(startNode), reduce ? 0 : 620);
+            }
             function runBoot() {
                 if (reduce) { bootEl.classList.add('done'); intro(); return; }
                 let i = 0;
@@ -1050,6 +1080,18 @@
             }
             runBoot();
             setTimeout(() => { if (!bootEl.classList.contains('done')) { bootEl.classList.add('done'); intro(); } }, 3600); // safety
+
+            // WIP popup: emerge from the badge once, for the first 15s
+            const wipPop = document.getElementById('wipPop');
+            let wipShown = false;
+            function showWipPop() {
+                if (wipShown) return; wipShown = true;
+                wipPop.classList.add('show');
+                const t = setTimeout(hideWipPop, 15000);
+                wipPop.addEventListener('click', () => { clearTimeout(t); hideWipPop(); }, { once: true });
+            }
+            function hideWipPop() { wipPop.classList.remove('show'); wipPop.classList.add('hide'); }
+            setTimeout(showWipPop, reduce ? 200 : 1900); // after boot fades
 
             addEventListener('resize', () => {
                 const open = panel.classList.contains('open');
