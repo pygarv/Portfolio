@@ -484,15 +484,15 @@
                     html: `<p>Turns unstructured documents into a structured <b>knowledge graph</b>. Uses <b>marker</b> (OCR + LLM + native extraction) to pull content, then NLP for entities (<b>RAKE, YAKE, TF-IDF, KeyBERT, spaCy</b>) and a fine-tuned <b>BERT</b> process-visualiser to extract processes.</p>
                     <p>Also built the agent-routing layer: canonical output and agent schemas, embedding-based retrieval with similarity thresholding and negative-similarity gating, and a multi-stage intent-classification pipeline that keeps intent understanding separate from execution. LLMs served via Ollama then <b>vLLM</b>, search over <b>SearXNG</b>, with trace and provenance-aware processing for auditability.</p>` }},
                 { id: 'p_ai4ia', label: 'ai4ia', type: 'project', r: 18, content: {
-                    when: 'Mobius Networks · AI for Information Accessibility', tags: ['FastAPI', 'Celery', 'ChromaDB', 'Kubernetes'],
+                    when: 'Mobius Networks · AI for Information Accessibility', tags: ['FastAPI', 'Celery', 'ChromaDB', 'Docker'],
                     html: `<p>Full-stack AI video-generation platform. <b>FastAPI</b> backend with <b>Celery + Redis</b> async workers, <b>PostgreSQL</b>, and a <b>ChromaDB</b> vector store.</p>
                     <ul>
                         <li>Ingest pipeline: auto-download source video/audio, transcribe, fragment, classify, embed for semantic retrieval.</li>
                         <li>Generation pipeline: storyline, validation, asset generation, export, subtitles, turning raw content into finished video.</li>
                         <li>Semantic search with <b>ChromaDB</b> ANN queries + metadata filtering (quality/relevance scoring).</li>
                         <li>Concurrent TTS voiceover (async batch synthesis) for per-section narration.</li>
-                        <li><b>JWT + Argon2</b> auth; observability via <b>Prometheus</b> + FastAPI instrumentation.</li>
-                        <li>Containerized with <b>Docker</b>, deployed to <b>Kubernetes</b> (namespaces, configmaps, secrets, GPU workers).</li>
+                        <li><b>JWT + Argon2</b> auth for secure API access.</li>
+                        <li>Containerized the whole system with <b>Docker</b> for reproducible deploys.</li>
                         <li>Optimized throughput <b>~5x</b> by replacing brute-force scans with indexed vector search.</li>
                     </ul>` }},
                 { id: 'p_tsf', label: 'Time-Series Forecasting', type: 'project', r: 13, content: {
@@ -515,7 +515,7 @@
                 ...['FastAPI', 'Docker', 'Celery', 'Redis', 'Async', 'REST'].map((s, i) => ({ id: 'sk_b' + i, label: s, type: 'skill', r: 9 })),
                 ...['PostgreSQL', 'ChromaDB', 'Neo4j'].map((s, i) => ({ id: 'sk_d' + i, label: s, type: 'skill', r: 9 })),
                 ...['LLMs', 'RAG', 'NLP', 'Knowledge Graphs', 'Causal Inference', 'LangChain', 'spaCy', 'scikit-learn', 'Keras', 'OpenCV', 'PyTorch'].map((s, i) => ({ id: 'sk_a' + i, label: s, type: 'skill', r: 9 })),
-                ...['Git', 'GitHub Actions', 'Renovate', 'vLLM', 'Jupyter', 'Kubernetes', 'Prometheus'].map((s, i) => ({ id: 'sk_t' + i, label: s, type: 'skill', r: 9 })),
+                ...['Git', 'GitHub Actions', 'Renovate', 'vLLM', 'Jupyter'].map((s, i) => ({ id: 'sk_t' + i, label: s, type: 'skill', r: 9 })),
 
                 // EDUCATION
                 { id: 'edu', label: 'IIT Hyderabad', type: 'edu', r: 16, content: {
@@ -550,7 +550,7 @@
                 ['c_back', 'sk_b0'], ['c_back', 'sk_b1'], ['c_back', 'sk_b2'], ['c_back', 'sk_b3'], ['c_back', 'sk_b4'], ['c_back', 'sk_b5'],
                 ['c_data', 'sk_d0'], ['c_data', 'sk_d1'], ['c_data', 'sk_d2'],
                 ['c_ai', 'sk_a0'], ['c_ai', 'sk_a1'], ['c_ai', 'sk_a2'], ['c_ai', 'sk_a3'], ['c_ai', 'sk_a4'], ['c_ai', 'sk_a5'], ['c_ai', 'sk_a6'], ['c_ai', 'sk_a7'], ['c_ai', 'sk_a8'], ['c_ai', 'sk_a9'], ['c_ai', 'sk_a10'],
-                ['c_tools', 'sk_t0'], ['c_tools', 'sk_t1'], ['c_tools', 'sk_t2'], ['c_tools', 'sk_t3'], ['c_tools', 'sk_t4'], ['c_tools', 'sk_t5'], ['c_tools', 'sk_t6'],
+                ['c_tools', 'sk_t0'], ['c_tools', 'sk_t1'], ['c_tools', 'sk_t2'], ['c_tools', 'sk_t3'], ['c_tools', 'sk_t4'],
                 // project -> skills (cross links = real graph)
                 ['p_isave', 'sk_b0'], ['p_isave', 'sk_b2'], ['p_isave', 'sk_b3'], ['p_isave', 'sk_d0'],
                 ['p_logcls', 'sk_b0'], ['p_logcls', 'sk_a0'], ['p_logcls', 'sk_a7'],
@@ -561,7 +561,7 @@
                 ['p_bh', 'sk_l0'], ['p_bh', 'i_astro'],
                 // mobius work -> role + skills
                 ['p_foraging', 'r_aiml'], ['p_foraging', 'sk_a0'], ['p_foraging', 'sk_a2'], ['p_foraging', 'sk_a3'], ['p_foraging', 'sk_a6'], ['p_foraging', 'sk_t3'], ['p_foraging', 'sk_d2'],
-                ['p_ai4ia', 'r_aiml'], ['p_ai4ia', 'sk_b0'], ['p_ai4ia', 'sk_b2'], ['p_ai4ia', 'sk_b3'], ['p_ai4ia', 'sk_d0'], ['p_ai4ia', 'sk_d1'], ['p_ai4ia', 'sk_t5'], ['p_ai4ia', 'sk_t6'],
+                ['p_ai4ia', 'r_aiml'], ['p_ai4ia', 'sk_b0'], ['p_ai4ia', 'sk_b1'], ['p_ai4ia', 'sk_b2'], ['p_ai4ia', 'sk_b3'], ['p_ai4ia', 'sk_d0'], ['p_ai4ia', 'sk_d1'],
                 ['p_tsf', 'r_aiml'], ['p_tsf', 'sk_a10'],
                 ['p_maml', 'r_aiml'], ['p_maml', 'sk_a10'],
                 // role -> skills
@@ -1012,7 +1012,7 @@
                 ['Backend / Systems', ['FastAPI', 'REST APIs', 'Async', 'Docker', 'Celery', 'Redis', 'Batching', 'Retries']],
                 ['Data Systems', ['PostgreSQL', 'ChromaDB', 'Neo4j']],
                 ['AI / ML', ['LLMs', 'RAG', 'NLP', 'Knowledge Graphs', 'Causal Inference', 'PyTorch', 'LangChain', 'spaCy', 'scikit-learn', 'Keras', 'pgmpy', 'OpenCV']],
-                ['Tooling', ['Git', 'GitHub Actions', 'Renovate', 'vLLM', 'Docker', 'Kubernetes', 'Prometheus', 'Jupyter']]
+                ['Tooling', ['Git', 'GitHub Actions', 'Renovate', 'vLLM', 'Jupyter']]
             ];
             listview.innerHTML = `
                 <button class="pill lv-close" id="lvClose"><i class="fa-solid fa-diagram-project"></i>&nbsp; Back to graph</button>
