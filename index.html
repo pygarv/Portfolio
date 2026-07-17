@@ -365,18 +365,34 @@
             font-family: var(--mono); font-size: 11px; color: var(--muted); background: var(--panel);
             border: 1px solid var(--line); border-radius: 40px; padding: 9px 18px; backdrop-filter: blur(12px);
         }
-        /* mobile node-type filter (mirrors desktop legend) */
-        .m-filter {
-            display: none; position: fixed; left: 14px; bottom: 18px; z-index: 210;
+        /* mobile node-type filter: compact popover, not the native picker */
+        .m-filter-wrap { display: none; position: fixed; left: 14px; bottom: 18px; z-index: 260; }
+        .m-filter-btn {
+            display: inline-flex; align-items: center; gap: 9px;
             font-family: var(--mono); font-size: 12px; letter-spacing: .04em; color: var(--ink);
             background: var(--panel); border: 1px solid var(--line); border-radius: 40px;
-            padding: 11px 38px 11px 16px; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-            appearance: none; -webkit-appearance: none; outline: none; max-width: 62vw;
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23aab' stroke-width='2.4'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
-            background-repeat: no-repeat; background-position: right 15px center;
+            padding: 11px 16px; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+            outline: none; max-width: 64vw; cursor: pointer;
         }
-        .m-filter option { color: #10131c; }
-        @media (max-width: 720px) { .m-filter { display: block; } }
+        .m-filter-btn .sw { width: 8px; height: 8px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 8px currentColor; flex-shrink: 0; }
+        .m-filter-btn i { font-size: 10px; color: var(--faint); transition: transform .25s var(--ease); }
+        .m-filter-wrap.open .m-filter-btn i { transform: rotate(180deg); }
+        .m-filter-pop {
+            position: absolute; bottom: calc(100% + 10px); left: 0; min-width: 190px;
+            background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+            backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+            padding: 6px; box-shadow: 0 20px 50px rgba(0, 0, 0, .55);
+            opacity: 0; transform: translateY(8px) scale(.97); pointer-events: none;
+            transition: opacity .22s var(--ease), transform .22s var(--ease);
+        }
+        .m-filter-wrap.open .m-filter-pop { opacity: 1; transform: none; pointer-events: auto; }
+        .m-filter-pop .f-item {
+            display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 9px;
+            font-size: 13px; color: var(--muted);
+        }
+        .m-filter-pop .f-item.on { background: rgba(139, 92, 246, .16); color: var(--ink); }
+        .m-filter-pop .sw { width: 8px; height: 8px; border-radius: 50%; box-shadow: 0 0 8px currentColor; flex-shrink: 0; }
+        @media (max-width: 720px) { .m-filter-wrap { display: block; } }
 
         @media (max-width: 720px) {
             /* bottom sheet: graph stays visible above */
@@ -466,7 +482,13 @@
     <div class="m-note" id="mNote">tap a node to explore · pinch to zoom</div>
     <div class="tip" id="tip"></div>
     <output id="toast"></output>
-    <select class="m-filter" id="mFilter" aria-label="Filter by node type"></select>
+    <div class="m-filter-wrap" id="mFilterWrap">
+        <div class="m-filter-pop" id="mFilterPop"></div>
+        <button class="m-filter-btn" id="mFilterBtn" aria-label="Filter by node type">
+            <span class="sw" id="mFilterSw"></span><span id="mFilterLbl">All node types</span>
+            <i class="fa-solid fa-chevron-up"></i>
+        </button>
+    </div>
 
     <!-- DETAIL PANEL -->
     <aside class="panel" id="panel">
@@ -567,7 +589,8 @@
                 { id: 'p_foraging', label: 'Foraging', type: 'project', r: 16, content: {
                     when: 'Mobius Networks · Unstructured data to a knowledge graph', tags: ['LLMs', 'NLP', 'Knowledge Graphs', 'vLLM'],
                     html: `<p>Turns unstructured documents into a structured <b>knowledge graph</b>. Uses <b>marker</b> (OCR + LLM + native extraction) to pull content, then NLP for entities (<b>RAKE, YAKE, TF-IDF, KeyBERT, spaCy</b>) and a fine-tuned <b>BERT</b> process-visualiser to extract processes.</p>
-                    <p>Also built the agent-routing layer: canonical output and agent schemas, embedding-based retrieval with similarity thresholding and negative-similarity gating, and a multi-stage intent-classification pipeline that keeps intent understanding separate from execution. LLMs served via Ollama then <b>vLLM</b>, search over <b>SearXNG</b>, with trace and provenance-aware processing for auditability.</p>` }},
+                    <p>Also built the agent-routing layer: canonical output and agent schemas, embedding-based retrieval with similarity thresholding and negative-similarity gating, and a multi-stage intent-classification pipeline that keeps intent understanding separate from execution. LLMs served via Ollama then <b>vLLM</b>, search over <b>SearXNG</b>, with trace and provenance-aware processing for auditability.</p>`,
+                    lv: `Pipeline that turns messy documents into a structured <b>knowledge graph</b>: OCR + LLM extraction, entity and process mining with NLP (<b>KeyBERT, spaCy</b>, fine-tuned BERT), and an embedding-based intent classifier that routes each request to the right agent, with full tracing for auditability.` }},
                 { id: 'p_ai4ia', label: 'ai4ia', type: 'project', r: 18, content: {
                     when: 'Mobius Networks · AI for Information Accessibility', tags: ['FastAPI', 'Celery', 'ChromaDB', 'Docker'],
                     html: `<p>Full-stack AI video-generation platform. <b>FastAPI</b> backend with <b>Celery + Redis</b> async workers, <b>PostgreSQL</b>, and a <b>ChromaDB</b> vector store.</p>
@@ -579,14 +602,16 @@
                         <li><b>JWT + Argon2</b> auth for secure API access.</li>
                         <li>Containerized the whole system with <b>Docker</b> for reproducible deploys.</li>
                         <li>Optimized throughput <b>~5x</b> by replacing brute-force scans with indexed vector search.</li>
-                    </ul>` }},
+                    </ul>`,
+                    lv: `Full-stack AI video-generation platform (<b>FastAPI</b>, Celery + Redis workers, PostgreSQL, <b>ChromaDB</b>). Ingests and transcribes source media, runs semantic search over the corpus, and turns raw content into finished narrated, subtitled video. Dockerized, with a <b>~5x</b> throughput gain from indexed vector search.` }},
                 { id: 'p_tsf', label: 'Time-Series Forecasting', type: 'project', r: 13, content: {
                     when: 'Mobius Networks · Deep-learning forecasting', tags: ['PyTorch', 'LSTM', 'CNN', 'Transformer'],
-                    html: `<p>Implemented deep-learning forecasting models from scratch in <b>PyTorch</b> (<b>LSTM, 1D-CNN, 2D-CNN, Transformer</b>) and evaluated them across architectures to improve prediction reliability.</p>` }},
+                    html: `<p>Implemented deep-learning forecasting models from scratch in <b>PyTorch</b> (<b>LSTM, 1D-CNN, 2D-CNN, Transformer</b>) and evaluated them across architectures to improve prediction reliability.</p>`,
+                    lv: `Deep-learning forecasting suite built from scratch in <b>PyTorch</b>: LSTM, 1D/2D-CNN, and Transformer architectures benchmarked head to head for prediction reliability.` }},
                 { id: 'p_maml', label: 'MAML on GNNs', type: 'project', r: 12, content: {
                     when: 'Mobius Networks · Meta-learning', tags: ['PyTorch', 'Meta-Learning', 'GNN'],
                     html: `<p>Applied <b>Model-Agnostic Meta-Learning (MAML)</b> to graph neural networks with <b>learn2learn</b>, so a model adapts to new graph tasks from just a few examples.</p>`,
-                    links: [{ t: 'MAML paper', i: 'fa-solid fa-file-lines', u: 'https://arxiv.org/pdf/1703.03400' }] }},
+                    lv: `Meta-learning for graphs: applied <b>MAML</b> to graph neural networks with learn2learn, letting models adapt to new graph tasks from just a few examples.` }},
 
                 // SKILL CATEGORIES
                 { id: 'c_lang', label: 'Languages', type: 'cat', r: 15, content: { html: `<p>The languages I build in day to day.</p>` } },
@@ -1097,10 +1122,11 @@
                     ctx.globalAlpha = 1;
 
                     // label
-                    const showLabel = n.type !== 'skill' || cam.zoom > 1.05 || (hasHi && inHi) || n === hoverNode;
+                    const showLabel = n.type !== 'skill' || cam.zoom > (isMobile ? 1.35 : 1.05) || (hasHi && inHi) || n === hoverNode;
                     if (showLabel && !(dim && n.type === 'skill')) {
                         ctx.globalAlpha = dim ? 0.3 : 1;
-                        const fs = Math.max(10, (n.type === 'person' ? 15 : n.type === 'skill' ? 10.5 : 12.5));
+                        const ms = isMobile ? 0.78 : 1;   // phones: smaller labels, less crowding
+                        const fs = Math.max(8.5, (n.type === 'person' ? 15 : n.type === 'skill' ? 10.5 : 12.5) * ms);
                         ctx.font = `${n.type === 'person' || n.type === 'role' || n.type === 'cat' ? 600 : 500} ${fs}px ${n.type === 'skill' ? "'JetBrains Mono', monospace" : "'Space Grotesk', sans-serif"}`;
                         ctx.textAlign = 'center'; ctx.textBaseline = 'top';
                         ctx.fillStyle = n === hoverNode || isSel ? '#fff' : 'rgba(238,241,251,.82)';
@@ -1156,13 +1182,21 @@
                LEGEND
                ================================================================= */
             const legend = document.getElementById('legend');
-            const mFilter = document.getElementById('mFilter');
             const typeKeys = Object.keys(TYPES);
+            const mfWrap = document.getElementById('mFilterWrap');
+            const mfPop = document.getElementById('mFilterPop');
+            const mfLbl = document.getElementById('mFilterLbl');
+            const mfSw = document.getElementById('mFilterSw');
 
             function applyFilter(type) {
                 filterType = type || null;
                 [...legend.querySelectorAll('.item')].forEach((it, i) => it.classList.toggle('off', filterType && typeKeys[i] !== filterType));
-                if (mFilter) mFilter.value = filterType || 'all';
+                // sync the mobile popover button + rows
+                const t = filterType ? TYPES[filterType] : null;
+                mfLbl.textContent = t ? t.label : 'All node types';
+                mfSw.style.background = t ? t.c : 'var(--ink)';
+                mfSw.style.color = t ? t.c : 'var(--ink)';
+                [...mfPop.querySelectorAll('.f-item')].forEach(it => it.classList.toggle('on', (it.dataset.k || null) === filterType));
                 reheat(0.2);
             }
 
@@ -1174,10 +1208,17 @@
                 legend.appendChild(el);
             });
 
-            // mobile dropdown mirrors the legend
-            mFilter.innerHTML = `<option value="all">All node types</option>` +
-                Object.entries(TYPES).map(([key, t]) => `<option value="${key}">${t.label}</option>`).join('');
-            mFilter.addEventListener('change', () => applyFilter(mFilter.value === 'all' ? null : mFilter.value));
+            // mobile popover mirrors the legend, compact, above the button
+            mfPop.innerHTML = `<div class="f-item on"><span class="sw" style="background:var(--ink);color:var(--ink)"></span>All node types</div>` +
+                Object.entries(TYPES).map(([key, t]) => `<div class="f-item" data-k="${key}"><span class="sw" style="background:${t.c};color:${t.c}"></span>${t.label}</div>`).join('');
+            document.getElementById('mFilterBtn').addEventListener('click', e => { e.stopPropagation(); mfWrap.classList.toggle('open'); });
+            mfPop.addEventListener('click', e => {
+                const it = e.target.closest('.f-item');
+                if (!it) return;
+                applyFilter(it.dataset.k || null);
+                mfWrap.classList.remove('open');
+            });
+            addEventListener('pointerdown', e => { if (!mfWrap.contains(e.target)) mfWrap.classList.remove('open'); });
 
             /* =================================================================
                SEARCH
@@ -1233,6 +1274,25 @@
                 if (hit) pickNode(hit);
             });
 
+            /* placeholder: cycle hint queries with a typing effect */
+            (function typeHints() {
+                if (reduce) return;
+                const hints = ['sudo hire-me', 'ai/ml', 'foraging', 'vllm', 'causal discovery', 'filmmaking', 'fastapi'];
+                let hi = 0, ci = 0, del = false;
+                (function step() {
+                    // pause while the user is typing or focused
+                    if (document.activeElement === search || search.value) { setTimeout(step, 900); return; }
+                    const w = hints[hi];
+                    search.placeholder = w.slice(0, ci) + '▏';
+                    let delay = 70;
+                    if (!del && ci < w.length) ci++;
+                    else if (!del) { del = true; delay = 1500; }
+                    else if (ci > 0) { ci--; delay = 32; }
+                    else { del = false; hi = (hi + 1) % hints.length; delay = 420; }
+                    setTimeout(step, delay);
+                })();
+            })();
+
             /* tiny toast */
             const toastEl = document.getElementById('toast');
             let toastT;
@@ -1270,7 +1330,7 @@
                     <div class="lv-sec">
                         <h2>Projects</h2>
                         <div class="lv-grid">
-                        ${projs.map(p => { const l = (p.content.links || [])[0]; return `<div class="lv-card"><h3>${p.label}</h3>${p.content.html}${l && l.u ? `<a href="${l.u}" target="_blank" rel="noopener"><i class="${l.i}"></i> ${l.t}</a>` : (l ? `<span style="color:var(--faint);font-size:13px"><i class="${l.i}"></i> ${l.t}</span>` : '')}</div>`; }).join('')}
+                        ${projs.map(p => { const l = (p.content.links || [])[0]; const body = p.content.lv ? `<p>${p.content.lv}</p>` : p.content.html; return `<div class="lv-card"><h3>${p.label}</h3>${body}${l && l.u ? `<a href="${l.u}" target="_blank" rel="noopener"><i class="${l.i}"></i> ${l.t}</a>` : (l ? `<span style="color:var(--faint);font-size:13px"><i class="${l.i}"></i> ${l.t}</span>` : '')}</div>`; }).join('')}
                         </div>
                     </div>
                     <div class="lv-sec">
