@@ -808,6 +808,7 @@
 
             const neighborsOf = n => new Set(n ? n.adj.concat(n) : []);
 
+            let touched = false;             // user has moved the camera themselves
             const pointers = new Map();      // active touch/mouse pointers
             let pinch = null;                // { d0, zoom0 } while two fingers down
             const dist2 = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -828,6 +829,7 @@
                 const n = nodeAt(e.clientX, e.clientY);
                 downNode = n;
                 tip.classList.remove('show');
+                touched = true;
                 // finger/mouse on a node drags it; on empty space pans. A still tap (no move) selects.
                 if (n) { dragNode = n; reheat(0.4); }
                 else { panning = true; panSX = e.clientX; panSY = e.clientY; panCX = cam.x; panCY = cam.y; }
@@ -905,6 +907,7 @@
 
             canvas.addEventListener('wheel', e => {
                 e.preventDefault();
+                touched = true;
                 const [wx, wy] = toWorld(e.clientX, e.clientY);
                 const factor = e.deltaY < 0 ? 1.12 : 0.89;
                 cam.zoom = cam.tzoom = Math.max(0.28, Math.min(3.2, cam.zoom * factor));
@@ -1121,12 +1124,16 @@
                     ctx.beginPath(); ctx.arc(px - r * 0.36, py - r * 0.42, r * 0.5, 0, 6.2832); ctx.fill();
                     ctx.globalAlpha = 1;
 
-                    // label
-                    const showLabel = n.type !== 'skill' || cam.zoom > (isMobile ? 1.35 : 1.05) || (hasHi && inHi) || n === hoverNode;
+                    // label: size follows zoom; zoomed out, only key labels survive
+                    const focusMe = (hasHi && inHi) || n === hoverNode;
+                    const key = n.type === 'person' || n.type === 'role' || n.type === 'cat';
+                    const showLabel = (n.type !== 'skill' || cam.zoom > (isMobile ? 1.35 : 1.05) || focusMe)
+                        && (cam.zoom > (isMobile ? 0.72 : 0.5) || key || focusMe);
                     if (showLabel && !(dim && n.type === 'skill')) {
                         ctx.globalAlpha = dim ? 0.3 : 1;
                         const ms = isMobile ? 0.78 : 1;   // phones: smaller labels, less crowding
-                        const fs = Math.max(8.5, (n.type === 'person' ? 15 : n.type === 'skill' ? 10.5 : 12.5) * ms);
+                        const zf = Math.max(0.7, Math.min(1.1, cam.zoom));   // shrink text as you zoom out
+                        const fs = Math.max(8, (n.type === 'person' ? 15 : n.type === 'skill' ? 10.5 : 12.5) * ms * zf);
                         ctx.font = `${n.type === 'person' || n.type === 'role' || n.type === 'cat' ? 600 : 500} ${fs}px ${n.type === 'skill' ? "'JetBrains Mono', monospace" : "'Space Grotesk', sans-serif"}`;
                         ctx.textAlign = 'center'; ctx.textBaseline = 'top';
                         ctx.fillStyle = n === hoverNode || isSel ? '#fff' : 'rgba(238,241,251,.82)';
@@ -1400,8 +1407,13 @@
             const startNode = nodeById[startId] || nodeById.garv;
             function intro() {
                 fitView(false, true);
-                // mobile: land on the graph (sheet covers most of it); open a node only if deep-linked
-                if (still || (isMobile && !startId)) return;
+                if (isMobile && !startId) {
+                    // phones: land a little zoomed in on the hub; labels stay readable, pinch out for the rest
+                    const g = nodeById.garv;
+                    camTarget(g.x, g.y, 0.82, W / 2, H * 0.44, true);
+                    return;
+                }
+                if (still) return;
                 setTimeout(() => selectNode(startNode), reduce ? 0 : 620);
             }
             function runBoot() {
@@ -1429,9 +1441,13 @@
             setTimeout(showWipPop, reduce ? 200 : 1900); // after boot fades
 
             addEventListener('resize', () => {
-                const open = panel.classList.contains('open');
-                if (!open) fitView(false, false);
-                else if (selNode && selNode.id === 'garv') fitView(true, false);
+                if (touched) {   // user is driving the camera: only refit an open hub panel
+                    if (panel.classList.contains('open') && selNode && selNode.id === 'garv') fitView(true, false);
+                    return;
+                }
+                if (panel.classList.contains('open')) { if (selNode && selNode.id === 'garv') fitView(true, false); return; }
+                if (isMobile) { const g = nodeById.garv; camTarget(g.x, g.y, 0.82, W / 2, H * 0.44, true); }
+                else fitView(false, false);
             });
 
             // keyboard
