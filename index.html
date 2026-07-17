@@ -3,13 +3,21 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Garv Sachdeva · Knowledge Graph</title>
     <meta name="description" content="Garv Sachdeva, AI/ML Engineer. My career as a living knowledge graph. The thing I build at work, turned into how you explore it.">
     <link type="image/png" rel="icon" href="images/garv_icon.png">
     <meta property="og:title" content="Garv Sachdeva · Knowledge Graph">
     <meta property="og:description" content="An AI/ML engineer's career, modeled as an interactive knowledge graph.">
     <meta property="og:type" content="website">
+    <meta property="og:url" content="https://pygarv.github.io/Portfolio/">
+    <meta property="og:image" content="https://pygarv.github.io/Portfolio/images/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://pygarv.github.io/Portfolio/images/og.png">
+    <link rel="canonical" href="https://pygarv.github.io/Portfolio/">
+    <script type="application/ld+json">
+    {"@context":"https://schema.org","@type":"Person","name":"Garv Sachdeva","jobTitle":"AI/ML Engineer","worksFor":{"@type":"Organization","name":"Mobius Networks"},"alumniOf":{"@type":"CollegeOrUniversity","name":"Indian Institute of Technology, Hyderabad"},"url":"https://pygarv.github.io/Portfolio/","email":"mailto:garvsachdeva001@gmail.com","sameAs":["https://github.com/pygarv","https://www.linkedin.com/in/garvsachdeva/","https://www.instagram.com/_garvsachdeva_/"]}
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -95,6 +103,19 @@
             html, body, #graph { cursor: auto; }
         }
 
+        /* ---------- hover tooltip ---------- */
+        .tip {
+            position: fixed; z-index: 500; pointer-events: none;
+            background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+            padding: 8px 12px; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+            font-size: 12px; color: var(--muted); max-width: 250px;
+            opacity: 0; transform: translate(16px, 14px) scale(.95); transition: opacity .16s, transform .16s;
+        }
+        .tip.show { opacity: 1; transform: translate(16px, 14px); }
+        .tip b { color: var(--ink); display: block; font-family: var(--disp); font-size: 13.5px; letter-spacing: -.01em; }
+        .tip .tw { color: var(--project); font-family: var(--mono); font-size: 10px; display: block; margin-top: 2px; }
+        @media (hover: none) { .tip { display: none; } }
+
         /* ---------- boot ---------- */
         #boot {
             position: fixed; inset: 0; z-index: 10000; background: var(--bg);
@@ -133,7 +154,11 @@
         }
         .wip { position: relative; }
         .wip i { font-size: 9px; animation: blink 2.4s infinite; }
-        @media (max-width: 720px) { .wip { font-size: 8px; padding: 4px 8px; letter-spacing: .1em; } }
+        @media (max-width: 720px) {
+            .wip { font-size: 8px; padding: 4px 8px; letter-spacing: .1em; }
+            .wip-pop { left: auto; right: -8px; }
+            .wip-pop::before { left: auto; right: 26px; }
+        }
 
         /* popup emerging from the WIP badge on entry */
         .wip-pop {
@@ -174,6 +199,33 @@
         }
         .search input::placeholder { color: var(--faint); }
         .search input:focus { border-color: var(--role); box-shadow: 0 0 24px rgba(139, 92, 246, .3); }
+
+        /* live search suggestions */
+        .sugg {
+            position: absolute; top: calc(100% + 8px); left: 0; right: 0; z-index: 300;
+            background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+            backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+            overflow: hidden; display: none; box-shadow: 0 20px 50px rgba(0, 0, 0, .5);
+        }
+        .sugg.show { display: block; }
+        .sugg .s-item {
+            display: flex; align-items: center; gap: 10px; padding: 10px 16px;
+            font-size: 13px; color: var(--muted); cursor: pointer; transition: background .15s;
+        }
+        .sugg .s-item:hover, .sugg .s-item.on { background: rgba(139, 92, 246, .14); color: var(--ink); }
+        .sugg .sw { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; box-shadow: 0 0 8px currentColor; }
+        .sugg .s-l { flex: 1; font-weight: 500; color: var(--ink); }
+        .sugg .s-t { font-family: var(--mono); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--faint); }
+
+        /* toast */
+        #toast {
+            position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%) translateY(10px); z-index: 600;
+            font-family: var(--mono); font-size: 12.5px; color: var(--skill);
+            background: var(--panel); border: 1px solid rgba(111, 168, 160, .4); border-radius: 40px;
+            padding: 10px 20px; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+            opacity: 0; pointer-events: none; transition: opacity .3s, transform .3s;
+        }
+        #toast.show { opacity: 1; transform: translateX(-50%); }
 
         .hud-right { display: flex; align-items: center; gap: 10px; }
         .pill {
@@ -226,8 +278,10 @@
             display: flex; flex-direction: column; box-shadow: -30px 0 80px rgba(0, 0, 0, .5);
         }
         .panel.open { transform: none; }
+        .panel.dragging { transition: none; }
         .panel, .panel .p-body { overflow-x: hidden; }
-        .panel p, .panel li, .p-title { overflow-wrap: anywhere; }
+        .panel p, .panel li, .p-title, .panel .p-when { overflow-wrap: anywhere; white-space: normal; }
+        .p-grab { display: none; width: 44px; height: 5px; border-radius: 3px; background: rgba(238, 241, 251, .22); margin: 9px auto 2px; flex-shrink: 0; }
         .panel .p-head { padding: 26px 28px 18px; border-bottom: 1px solid var(--line); position: relative; }
         .panel .p-close {
             position: absolute; top: 22px; right: 22px; width: 34px; height: 34px; border-radius: 9px;
@@ -325,14 +379,41 @@
         @media (max-width: 720px) { .m-filter { display: block; } }
 
         @media (max-width: 720px) {
-            .panel { left: 0; right: 0; width: auto; border-left: none; }
-            .panel .p-title { font-size: 23px; }
+            /* bottom sheet: graph stays visible above */
+            .panel {
+                top: auto; bottom: 0; left: 0; right: 0; width: auto; height: 62vh;
+                border-left: none; border-top: 1px solid var(--line);
+                border-radius: 20px 20px 0 0;
+                transform: translateY(105%);
+                box-shadow: 0 -30px 80px rgba(0, 0, 0, .55);
+            }
+            .panel.open { transform: none; }
+            .p-grab { display: block; }
+            .panel .p-head { padding: 4px 22px 14px; cursor: grab; }
+            .panel .p-title { font-size: 22px; }
+            .panel .p-close { top: 10px; right: 14px; }
+            .panel .p-body { padding: 18px 22px; }
             .p-conn { max-width: 100%; }
         }
 
         @media (prefers-reduced-motion: reduce) {
             #boot { transition: none; }
             .cursor { display: none; }
+        }
+
+        /* ---------- print = clean resume ---------- */
+        @media print {
+            #graph, .bg-grid, .vignette, .grain, .cursor, .hud-top, .legend, .hint,
+            .m-note, .m-filter, .panel, #boot, .tip, #toast, .lv-close { display: none !important; }
+            html, body { overflow: visible; height: auto; background: #fff; cursor: auto; }
+            .listview { display: block !important; position: static; background: #fff; padding: 0; overflow: visible; }
+            .listview, .listview * { color: #16181d !important; border-color: #ccc !important; background: transparent !important; box-shadow: none !important; }
+            .lv-hero h1 .g { background: none !important; -webkit-text-fill-color: #16181d; }
+            .lv-hero p, .lv-item li, .lv-card p { color: #444 !important; }
+            .lv-sec h2 { color: #666 !important; }
+            .lv-sec { margin-top: 34px; }
+            .lv-socials { display: none !important; }
+            .lv-card:hover { transform: none; }
         }
     </style>
 </head>
@@ -360,7 +441,8 @@
         </div>
         <div class="search">
             <i class="fa-solid fa-magnifying-glass"></i>
-            <input id="search" autocomplete="off" spellcheck="false" placeholder="MATCH (n) WHERE n ~ 'fastapi' …  search the graph">
+            <input id="search" autocomplete="off" spellcheck="false" aria-label="Search the graph" placeholder="MATCH (n) WHERE n ~ 'fastapi' …  search the graph">
+            <div class="sugg" id="sugg"></div>
         </div>
         <div class="hud-right">
             <div class="count"><span>NODES <b id="nc">0</b></span><span>EDGES <b id="ec">0</b></span></div>
@@ -382,11 +464,14 @@
     </div>
 
     <div class="m-note" id="mNote">tap a node to explore · pinch to zoom</div>
+    <div class="tip" id="tip"></div>
+    <output id="toast"></output>
     <select class="m-filter" id="mFilter" aria-label="Filter by node type"></select>
 
     <!-- DETAIL PANEL -->
     <aside class="panel" id="panel">
-        <div class="p-head">
+        <div class="p-grab"></div>
+        <div class="p-head" id="pHead">
             <div class="p-close" id="pClose"><i class="fa-solid fa-xmark"></i></div>
             <div class="p-type" id="pType"></div>
             <div class="p-title" id="pTitle"></div>
@@ -584,6 +669,7 @@
                 n.vx = 0; n.vy = 0;
                 n.col = TYPES[n.type].c;
                 n.adj = [];
+                n.bp = Math.random() * 6.2832;   // breathing phase
             });
             const edges = E.filter(([a, b]) => nodeById[a] && nodeById[b]).map(([a, b]) => {
                 const e = { a: nodeById[a], b: nodeById[b] };
@@ -716,6 +802,7 @@
                 downX = e.clientX; downY = e.clientY; moved = false;
                 const n = nodeAt(e.clientX, e.clientY);
                 downNode = n;
+                tip.classList.remove('show');
                 // finger/mouse on a node drags it; on empty space pans. A still tap (no move) selects.
                 if (n) { dragNode = n; reheat(0.4); }
                 else { panning = true; panSX = e.clientX; panSY = e.clientY; panCX = cam.x; panCY = cam.y; }
@@ -738,6 +825,9 @@
                 if (!moved && (Math.abs(e.clientX - downX) > th || Math.abs(e.clientY - downY) > th)) moved = true;
                 if (dragNode) {
                     const [wx, wy] = toWorld(e.clientX, e.clientY);
+                    // remember recent motion so release flings the node
+                    fling.x = (wx - dragNode.x) * 0.6 + fling.x * 0.4;
+                    fling.y = (wy - dragNode.y) * 0.6 + fling.y * 0.4;
                     dragNode.x = wx; dragNode.y = wy; dragNode.vx = 0; dragNode.vy = 0;
                     reheat(0.3);
                 } else if (panning) {
@@ -745,15 +835,43 @@
                     cam.y = cam.ty = panCY - (e.clientY - panSY) / cam.zoom;
                 } else {
                     const n = nodeAt(e.clientX, e.clientY);
-                    if (n !== hoverNode) { hoverNode = n; cursor.classList.toggle('hov', !!n); }
+                    if (n !== hoverNode) {
+                        hoverNode = n; cursor.classList.toggle('hov', !!n);
+                        if (n && e.pointerType !== 'touch') {
+                            tip.innerHTML = `<b>${n.label}</b>${n.content && n.content.when ? `<span class="tw">${n.content.when}</span>` : ''}`;
+                            tip.classList.add('show');
+                        } else tip.classList.remove('show');
+                    }
+                    if (hoverNode) { tip.style.left = e.clientX + 'px'; tip.style.top = e.clientY + 'px'; }
                 }
             });
+            const tip = document.getElementById('tip');
 
+            const fling = { x: 0, y: 0 };
+            let lastTap = { t: 0, x: 0, y: 0 };
             function endPointer(e) {
                 pointers.delete(e.pointerId);
                 if (pointers.size < 2) pinch = null;
                 if (pointers.size > 0) { moved = true; return; } // fingers still down (e.g. after pinch) → no tap-select
+                if (dragNode && moved) {
+                    // release with momentum: node sails on, sim settles it
+                    const cap = 18;
+                    dragNode.vx = Math.max(-cap, Math.min(cap, fling.x));
+                    dragNode.vy = Math.max(-cap, Math.min(cap, fling.y));
+                    reheat(0.35);
+                }
+                fling.x = 0; fling.y = 0;
                 if (downNode && !moved) selectNode(downNode);
+                else if (!moved && e.pointerType === 'touch') {
+                    // double-tap empty space toggles zoom
+                    const now = performance.now();
+                    if (now - lastTap.t < 320 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 40) {
+                        const [wx, wy] = toWorld(e.clientX, e.clientY);
+                        const z = cam.zoom < 1.3 ? Math.min(3.2, cam.zoom * 1.9) : (isMobile ? 0.62 : 0.9);
+                        camTarget(wx, wy, z, e.clientX, e.clientY, false);
+                        lastTap.t = 0;
+                    } else lastTap = { t: now, x: e.clientX, y: e.clientY };
+                }
                 dragNode = null; panning = false; cursor.classList.remove('grab');
                 downNode = null;
             }
@@ -795,31 +913,45 @@
                 return { minX, minY, maxX, maxY, cx: (minX + maxX) / 2, cy: (minY + maxY) / 2 };
             }
 
-            // frame ALL nodes into the visible region (left of panel when open)
+            // frame ALL nodes into the visible region (beside the desktop panel / above the mobile sheet)
             function fitView(panelOpen, snap) {
                 const b = graphBounds();
                 const pad = 90;
+                const sheet = panelOpen && innerWidth <= 720;      // mobile bottom sheet
                 const panelW = panelOpen && innerWidth > 720 ? Math.min(430, innerWidth * 0.92) : 0;
                 const availW = Math.max(200, W - panelW - pad * 2);
-                const availH = Math.max(200, H - 170 - pad);
+                const availH = Math.max(150, (sheet ? H * 0.36 : H - 170) - (sheet ? 40 : pad));
                 const spanX = Math.max(b.maxX - b.minX, 1), spanY = Math.max(b.maxY - b.minY, 1);
-                const z = Math.max(0.32, Math.min(1.25, Math.min(availW / spanX, availH / spanY)));
+                const z = Math.max(0.28, Math.min(1.25, Math.min(availW / spanX, availH / spanY)));
                 const scx = panelW ? (W - panelW) / 2 : W / 2;
-                camTarget(b.cx, b.cy, z, scx, H / 2 + 46, snap);
+                const scy = sheet ? H * 0.21 : H / 2 + 46;
+                camTarget(b.cx, b.cy, z, scx, scy, snap);
             }
 
             function selectNode(n) {
                 selNode = n;
                 hint.style.opacity = '0';
                 buildPanel(n, n.content || {});
+                syncURL(n.id);
                 if (n.id === 'garv') {
-                    fitView(true, reduce);   // hub → show the whole graph beside the panel
+                    fitView(true, reduce);   // hub → show the whole graph around the panel
+                } else if (innerWidth <= 720) {
+                    // sheet takes bottom 62%: focus node into the visible strip above it
+                    camTarget(n.x, n.y, Math.max(cam.tzoom, 0.9), W / 2, H * 0.19, reduce);
                 } else {
-                    const panelW = innerWidth > 720 ? Math.min(430, innerWidth * 0.92) : 0;
-                    const visCX = panelW ? (W - panelW) / 2 : W / 2;
-                    camTarget(n.x, n.y, Math.max(cam.tzoom, 0.95), visCX, H / 2, reduce);
+                    const panelW = Math.min(430, innerWidth * 0.92);
+                    camTarget(n.x, n.y, Math.max(cam.tzoom, 0.95), (W - panelW) / 2, H / 2, reduce);
                 }
                 reheat(0.25);
+            }
+
+            // shareable links: keep ?node= in the address bar (no-op on file://)
+            function syncURL(id) {
+                try {
+                    const u = new URL(location.href);
+                    if (id) u.searchParams.set('node', id); else u.searchParams.delete('node');
+                    history.replaceState(null, '', u);
+                } catch (_) { /* file:// or old browser */ }
             }
 
             function buildPanel(n, c) {
@@ -856,8 +988,35 @@
                 panel.classList.add('open');
             }
 
-            document.getElementById('pClose').addEventListener('click', () => { panel.classList.remove('open'); selNode = null; });
+            function closePanel() { panel.classList.remove('open'); selNode = null; syncURL(null); }
+            document.getElementById('pClose').addEventListener('click', closePanel);
             document.getElementById('logoHome').addEventListener('click', e => { e.preventDefault(); selectNode(nodeById.garv); });
+
+            // mobile sheet: drag the header down to dismiss
+            (function sheetDrag() {
+                const head = document.getElementById('pHead');
+                let startY = null, dy = 0;
+                head.addEventListener('pointerdown', e => {
+                    if (innerWidth > 720 || e.target.closest('.p-close, a')) return;
+                    startY = e.clientY; dy = 0;
+                    panel.classList.add('dragging');
+                    head.setPointerCapture(e.pointerId);
+                });
+                head.addEventListener('pointermove', e => {
+                    if (startY == null) return;
+                    dy = Math.max(0, e.clientY - startY);
+                    panel.style.transform = `translateY(${dy}px)`;
+                });
+                function release() {
+                    if (startY == null) return;
+                    panel.classList.remove('dragging');
+                    panel.style.transform = '';
+                    if (dy > 90) closePanel();
+                    startY = null;
+                }
+                head.addEventListener('pointerup', release);
+                head.addEventListener('pointercancel', release);
+            })();
 
             /* =================================================================
                RENDER
@@ -882,9 +1041,27 @@
                     ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
                 }
 
+                // signal pulses traveling along edges
+                for (let i = pulses.length - 1; i >= 0; i--) {
+                    const p = pulses[i];
+                    p.t += p.v;
+                    if (p.t >= 1) { pulses.splice(i, 1); continue; }
+                    const [ax, ay] = toScreen(p.e.a.x, p.e.a.y);
+                    const [bx, by] = toScreen(p.e.b.x, p.e.b.y);
+                    const x = ax + (bx - ax) * p.t, y = ay + (by - ay) * p.t;
+                    const fade = Math.sin(p.t * Math.PI);          // ease in and out
+                    const g = ctx.createRadialGradient(x, y, 0, x, y, 6);
+                    g.addColorStop(0, `rgba(255,255,255,${.8 * fade})`);
+                    g.addColorStop(.5, hexA(p.e.b.col, .38 * fade));
+                    g.addColorStop(1, hexA(p.e.b.col, 0));
+                    ctx.fillStyle = g;
+                    ctx.beginPath(); ctx.arc(x, y, 6, 0, 6.2832); ctx.fill();
+                }
+
                 // nodes
                 for (const n of N) {
-                    const [px, py] = toScreen(n.x, n.y);
+                    let [px, py] = toScreen(n.x, n.y);
+                    if (!reduce) { px += Math.sin(frame * .02 + n.bp) * 1.4; py += Math.cos(frame * .017 + n.bp) * 1.4; } // idle breathing
                     const r = n.r * cam.zoom;
                     const inHi = hi.has(n);
                     const dim = (hasHi && !inHi) || (filterType && !matchesFilter(n));
@@ -934,6 +1111,17 @@
             }
 
             const matchesFilter = n => !filterType || n.type === filterType || (filterType === 'skill' && n.type === 'cat');
+
+            /* pulses: little signals that travel the edges, biased toward the focused node */
+            const pulses = [];
+            function spawnPulse() {
+                if (reduce || document.hidden || pulses.length > 8) return;
+                const src = hoverNode || selNode;
+                const pool = src ? edges.filter(e => e.a === src || e.b === src) : edges;
+                const e = pool[Math.random() * pool.length | 0];
+                if (e) pulses.push({ e, t: 0, v: 0.008 + Math.random() * 0.012 });
+            }
+            setInterval(spawnPulse, 420);
             function rgb(hex) {
                 const h = hex.replace('#', '');
                 return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
@@ -952,7 +1140,9 @@
                 par.x += (par.tx - par.x) * 0.05;
                 par.y += (par.ty - par.y) * 0.05;
             }
+            let frame = 0;
             function loop() {
+                frame++;
                 if (!reduce || alpha > 0.04) tick();
                 easeCam(); draw();
                 requestAnimationFrame(loop);
@@ -993,13 +1183,65 @@
                SEARCH
                ================================================================= */
             const search = document.getElementById('search');
-            search.addEventListener('keydown', e => {
-                if (e.key !== 'Enter') return;
-                const q = search.value.trim().toLowerCase().replace(/.*~\s*'?([^']*)'?.*/, '$1');
-                if (!q) return;
-                const hit = N.find(n => n.label.toLowerCase().includes(q)) || N.find(n => (n.content && JSON.stringify(n.content).toLowerCase().includes(q)));
-                if (hit) { selectNode(hit); cam.zoom = cam.tzoom = Math.max(cam.zoom, 1.2); }
+            const sugg = document.getElementById('sugg');
+            let suggIdx = -1;
+
+            const cleanQuery = () => search.value.trim().toLowerCase().replace(/.*~\s*'?([^']*)'?.*/, '$1');
+            function findMatches(q) {
+                if (!q) return [];
+                const byLabel = N.filter(n => n.label.toLowerCase().includes(q));
+                const byBody = N.filter(n => !byLabel.includes(n) && n.content && JSON.stringify(n.content).toLowerCase().includes(q));
+                return byLabel.concat(byBody).slice(0, 6);
+            }
+            function renderSugg(list) {
+                suggIdx = -1;
+                if (!list.length) { sugg.classList.remove('show'); sugg.innerHTML = ''; return; }
+                sugg.innerHTML = list.map(n => `<div class="s-item" data-id="${n.id}"><span class="sw" style="background:${n.col};color:${n.col}"></span><span class="s-l">${n.label}</span><span class="s-t">${TYPES[n.type].label}</span></div>`).join('');
+                sugg.classList.add('show');
+            }
+            function pickNode(n) {
+                sugg.classList.remove('show'); search.value = ''; search.blur();
+                selectNode(n);
+                cam.tzoom = Math.max(cam.tzoom, 1.15);
+            }
+            search.addEventListener('input', () => renderSugg(findMatches(cleanQuery())));
+            search.addEventListener('focus', () => renderSugg(findMatches(cleanQuery())));
+            search.addEventListener('blur', () => setTimeout(() => sugg.classList.remove('show'), 150));
+            sugg.addEventListener('pointerdown', e => {
+                const it = e.target.closest('.s-item');
+                if (it) { e.preventDefault(); pickNode(nodeById[it.dataset.id]); }
             });
+            search.addEventListener('keydown', e => {
+                const items = [...sugg.querySelectorAll('.s-item')];
+                if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    suggIdx = (suggIdx + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % (items.length || 1);
+                    items.forEach((it, i) => it.classList.toggle('on', i === suggIdx));
+                    return;
+                }
+                if (e.key === 'Escape') { sugg.classList.remove('show'); search.blur(); return; }
+                if (e.key !== 'Enter') return;
+                const raw = search.value.trim().toLowerCase();
+                if (raw === 'sudo hire-me' || raw === 'hire me') {   // easter egg
+                    search.value = ''; sugg.classList.remove('show');
+                    toast('access granted ✓ opening channel...');
+                    setTimeout(() => pickNode(nodeById.ct_mail), 900);
+                    return;
+                }
+                if (suggIdx >= 0 && items[suggIdx]) { pickNode(nodeById[items[suggIdx].dataset.id]); return; }
+                const hit = findMatches(cleanQuery())[0];
+                if (hit) pickNode(hit);
+            });
+
+            /* tiny toast */
+            const toastEl = document.getElementById('toast');
+            let toastT;
+            function toast(msg) {
+                toastEl.textContent = msg;
+                toastEl.classList.add('show');
+                clearTimeout(toastT);
+                toastT = setTimeout(() => toastEl.classList.remove('show'), 2600);
+            }
 
             /* =================================================================
                LIST / RÉSUMÉ VIEW
@@ -1092,16 +1334,18 @@
                 `> computing force layout … <span class="ok">converged</span>`,
                 `> <span class="ok">MATCH (you)-[:EXPLORE]->(garv)</span> ✓`
             ];
-            const startId = new URLSearchParams(location.search).get('node');
+            const params = new URLSearchParams(location.search);
+            const startId = params.get('node');
+            const still = params.has('still');   // clean capture mode: no boot, no auto-open
             const startNode = nodeById[startId] || nodeById.garv;
             function intro() {
                 fitView(false, true);
-                // mobile: land on the graph (panel is full-screen there); open a node only if deep-linked
-                if (isMobile && !startId) return;
+                // mobile: land on the graph (sheet covers most of it); open a node only if deep-linked
+                if (still || (isMobile && !startId)) return;
                 setTimeout(() => selectNode(startNode), reduce ? 0 : 620);
             }
             function runBoot() {
-                if (reduce) { bootEl.classList.add('done'); intro(); return; }
+                if (reduce || still) { bootEl.classList.add('done'); intro(); return; }
                 let i = 0;
                 (function next() {
                     if (i >= lines.length) { setTimeout(() => { bootEl.classList.add('done'); intro(); }, 300); return; }
@@ -1116,7 +1360,7 @@
             const wipPop = document.getElementById('wipPop');
             let wipShown = false;
             function showWipPop() {
-                if (wipShown) return; wipShown = true;
+                if (wipShown || still) return; wipShown = true;
                 wipPop.classList.add('show');
                 const t = setTimeout(hideWipPop, 15000);
                 wipPop.addEventListener('click', () => { clearTimeout(t); hideWipPop(); }, { once: true });
@@ -1132,7 +1376,7 @@
 
             // keyboard
             addEventListener('keydown', e => {
-                if (e.key === 'Escape') { panel.classList.remove('open'); closeList(); selNode = null; }
+                if (e.key === 'Escape') { closePanel(); closeList(); }
                 if (e.key === '/' && document.activeElement !== search) { e.preventDefault(); search.focus(); }
             });
         })();
