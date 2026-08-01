@@ -932,8 +932,10 @@
                         lastTap.t = 0;
                     } else lastTap = { t: now, x: e.clientX, y: e.clientY };
                 }
+                const wasPanning = panning && moved;
                 dragNode = null; panning = false; cursor.classList.remove('grab');
                 downNode = null;
+                if (wasPanning) recenterIfLost();   // parked it in a corner? drift back
             }
             canvas.addEventListener('pointerup', endPointer);
             canvas.addEventListener('pointercancel', endPointer);
@@ -948,7 +950,10 @@
                 const [nsx, nsy] = toScreen(wx, wy);
                 cam.x = cam.tx = cam.x + (nsx - e.clientX) / cam.zoom;
                 cam.y = cam.ty = cam.y + (nsy - e.clientY) / cam.zoom;
+                clearTimeout(wheelIdle);
+                wheelIdle = setTimeout(recenterIfLost, 320);   // settle back after the scroll stops
             }, { passive: false });
+            let wheelIdle;
 
             /* =================================================================
                SELECT + PANEL
@@ -1222,12 +1227,30 @@
                 const zf = zoomFloor();
                 cam.tzoom = Math.max(zf, Math.min(3.2, cam.tzoom));
                 if (hard) cam.zoom = Math.max(zf * 0.82, Math.min(3.2, cam.zoom));
-                // keep the graph's centre within a viewport-sized leash
+                // hard leash: the graph can never be dragged fully off screen
                 const b = graphBounds();
-                const leashX = Math.max(120, (W / 2) / cam.tzoom * 0.9);
-                const leashY = Math.max(120, (H / 2) / cam.tzoom * 0.9);
+                const leashX = Math.max(100, (W / 2) / cam.tzoom * 0.5);
+                const leashY = Math.max(100, (H / 2) / cam.tzoom * 0.5);
                 cam.tx = Math.max(b.cx - leashX, Math.min(b.cx + leashX, cam.tx));
                 cam.ty = Math.max(b.cy - leashY, Math.min(b.cy + leashY, cam.ty));
+            }
+
+            // where the graph's centre should sit on screen (clear of panel / sheet)
+            function preferredCenter() {
+                const open = panel.classList.contains('open');
+                if (open && innerWidth <= 720) return [W / 2, H * 0.21];
+                if (open) { const pw = Math.min(430, innerWidth * 0.92); return [(W - pw) / 2, H / 2]; }
+                return [W / 2, H / 2];
+            }
+
+            // if the user parks the graph in a corner, ease it back to centre on release
+            function recenterIfLost() {
+                const b = graphBounds();
+                const [sx, sy] = toScreen(b.cx, b.cy);
+                const mx = W * 0.30, my = H * 0.30;          // comfort zone: stay roughly middle
+                if (sx > mx && sx < W - mx && sy > my && sy < H - my) return;
+                const [cx0, cy0] = preferredCenter();
+                camTarget(b.cx, b.cy, cam.tzoom, cx0, cy0, false);
             }
 
             function easeCam() {
