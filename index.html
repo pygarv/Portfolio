@@ -116,27 +116,33 @@
         .tip .tw { color: var(--project); font-family: var(--mono); font-size: 10px; display: block; margin-top: 2px; }
         @media (hover: none) { .tip { display: none; } }
 
-        /* ---------- boot ---------- */
+        /* ---------- boot: a Cypher query executing, result graph assembling ---------- */
         #boot {
             position: fixed; inset: 0; z-index: 10000; background: var(--bg);
             display: flex; flex-direction: column; justify-content: center; align-items: center;
-            gap: 22px; transition: opacity .8s ease, visibility .8s;
+            transition: opacity .7s ease, visibility .7s, transform .7s var(--ease);
         }
-        #boot.done { opacity: 0; visibility: hidden; pointer-events: none; }
-        #boot .core {
-            width: 66px; height: 66px; border-radius: 50%; position: relative;
-            background: radial-gradient(circle at 35% 35%, rgba(139, 92, 246, .95), rgba(34, 211, 238, .4) 60%, transparent 74%);
-            animation: pulse 1.4s ease-in-out infinite;
+        #boot.done { opacity: 0; visibility: hidden; pointer-events: none; transform: scale(1.06); }
+        #bootCanvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+        .boot-ui { position: absolute; z-index: 2; bottom: 18%; width: min(560px, 88vw); text-align: left; pointer-events: none; }
+        .boot-q {
+            font-family: var(--mono); font-size: clamp(12px, 2.6vw, 15px); line-height: 1.9;
+            color: var(--ink); white-space: pre-wrap; word-break: break-word;
         }
-        #boot .core::after {
-            content: ''; position: absolute; inset: -16px; border-radius: 50%;
-            border: 1px solid rgba(139, 92, 246, .4); animation: ring 1.4s ease-in-out infinite;
+        .boot-q .kw { color: var(--role); }
+        .boot-q .var { color: var(--project); }
+        .boot-q .rel { color: var(--edu); }
+        .boot-q .car { display: inline-block; width: 8px; height: 1.05em; background: var(--project); vertical-align: -2px; animation: bcar .9s step-end infinite; }
+        @keyframes bcar { 50% { opacity: 0; } }
+        .boot-meter { margin-top: 22px; height: 2px; background: rgba(150, 165, 255, .14); border-radius: 2px; overflow: hidden; }
+        .boot-meter i { display: block; height: 100%; width: 0; background: var(--grad); transition: width .25s linear; }
+        .boot-stat {
+            margin-top: 12px; display: flex; justify-content: space-between; gap: 12px;
+            font-family: var(--mono); font-size: 10.5px; letter-spacing: .18em; text-transform: uppercase; color: var(--faint);
         }
-        @keyframes pulse { 50% { transform: scale(1.12); filter: brightness(1.3); } }
-        @keyframes ring { 0% { transform: scale(.8); opacity: 1; } 100% { transform: scale(1.5); opacity: 0; } }
-        #bootLog { font-family: var(--mono); font-size: 12px; line-height: 2.1; color: var(--muted); min-height: 118px; width: min(430px, 86vw); }
-        #bootLog .ok { color: var(--skill); }
-        #bootLog .ac { color: var(--project); }
+        .boot-stat b { color: var(--project); font-weight: 500; }
+        .boot-stat .rdy { color: var(--skill); opacity: 0; transition: opacity .3s; }
+        .boot-stat .rdy.on { opacity: 1; }
 
         /* ---------- HUD top ---------- */
         .hud-top {
@@ -279,6 +285,24 @@
         }
         .panel.open { transform: none; }
         .panel.dragging { transition: none; }
+        /* desktop: float the card off the edge so it reads as focused, and dim the graph behind it */
+        @media (min-width: 721px) {
+            .panel {
+                top: 14px; right: 14px; height: calc(100% - 28px); border-radius: 20px;
+                border: 1px solid rgba(160, 170, 255, .22);
+                transform: translateX(calc(100% + 24px)) scale(.97);
+                box-shadow: 0 40px 90px rgba(0, 0, 0, .7), 0 0 0 1px rgba(0, 0, 0, .4), 0 0 60px rgba(139, 92, 246, .12);
+                transition: transform .5s var(--ease), opacity .4s;
+            }
+            .panel.open { transform: none; }
+        }
+        .scrim {
+            position: fixed; inset: 0; z-index: 350; pointer-events: none;
+            background: radial-gradient(ellipse 60% 70% at 30% 50%, transparent 30%, rgba(3, 4, 9, .55) 100%);
+            opacity: 0; transition: opacity .5s var(--ease);
+        }
+        .scrim.on { opacity: 1; }
+        @media (max-width: 720px) { .scrim { display: none; } }
         .panel, .panel .p-body { overflow-x: hidden; }
         .panel p, .panel li, .p-title, .panel .p-when { overflow-wrap: anywhere; white-space: normal; }
         .p-grab { display: none; width: 44px; height: 5px; border-radius: 3px; background: rgba(238, 241, 251, .22); margin: 9px auto 2px; flex-shrink: 0; }
@@ -443,8 +467,15 @@
 
     <!-- BOOT -->
     <div id="boot">
-        <div class="core"></div>
-        <div id="bootLog"></div>
+        <canvas id="bootCanvas"></canvas>
+        <div class="boot-ui">
+            <div class="boot-q" id="bootQ"></div>
+            <div class="boot-meter"><i id="bootBar"></i></div>
+            <div class="boot-stat">
+                <span>nodes <b id="bootN">0</b> · rels <b id="bootE">0</b></span>
+                <span class="rdy" id="bootRdy">◆ result ready</span>
+            </div>
+        </div>
     </div>
 
     <!-- HUD -->
@@ -491,6 +522,8 @@
     </div>
 
     <!-- DETAIL PANEL -->
+    <div class="scrim" id="scrim"></div>
+
     <aside class="panel" id="panel">
         <div class="p-grab"></div>
         <div class="p-head" id="pHead">
@@ -1014,9 +1047,11 @@
                     if (target) selectNode(target);
                 }));
                 panel.classList.add('open');
+                document.getElementById('scrim').classList.add('on');
             }
 
-            function closePanel() { panel.classList.remove('open'); selNode = null; syncURL(null); }
+            const scrim = document.getElementById('scrim');
+            function closePanel() { panel.classList.remove('open'); scrim.classList.remove('on'); selNode = null; syncURL(null); }
             document.getElementById('pClose').addEventListener('click', closePanel);
             document.getElementById('logoHome').addEventListener('click', e => { e.preventDefault(); selectNode(nodeById.garv); });
 
@@ -1104,6 +1139,15 @@
                         ctx.fillStyle = g;
                         ctx.beginPath(); ctx.arc(px, py, r * 2.4, 0, 6.2832); ctx.fill();
                     }
+                    // selected node: sonar rings so the eye lands on it, not the panel
+                    if (isSel && !reduce) {
+                        for (let k = 0; k < 2; k++) {
+                            const ph = ((frame * 0.011) + k * 0.5) % 1;
+                            ctx.strokeStyle = hexA(n.col, 0.34 * (1 - ph));
+                            ctx.lineWidth = 1.5;
+                            ctx.beginPath(); ctx.arc(px, py, r * (1.15 + ph * 1.5), 0, 6.2832); ctx.stroke();
+                        }
+                    }
                     // 3D sphere body: lit from top-left
                     ctx.globalAlpha = alpha;
                     const base = n.type === 'person' ? [159, 134, 255] : rgb(n.col);
@@ -1164,8 +1208,31 @@
                 return `rgba(${r},${g},${b},${a})`;
             }
 
+            /* Keep the graph on screen: never zoom out past "whole graph fits",
+               never pan it off into empty space. Overshoot is allowed while the
+               finger/wheel is active, then it rubber-bands back. */
+            // zoom at which the whole graph fits, with a little slack to zoom past
+            function zoomFloor() {
+                const b = graphBounds();
+                const spanX = Math.max(b.maxX - b.minX, 1), spanY = Math.max(b.maxY - b.minY, 1);
+                const fit = Math.min((W - 100) / spanX, (H - 180) / spanY);
+                return Math.max(0.3, Math.min(fit * 0.8, 1.4));
+            }
+            function clampCam(hard) {
+                const zf = zoomFloor();
+                cam.tzoom = Math.max(zf, Math.min(3.2, cam.tzoom));
+                if (hard) cam.zoom = Math.max(zf * 0.82, Math.min(3.2, cam.zoom));
+                // keep the graph's centre within a viewport-sized leash
+                const b = graphBounds();
+                const leashX = Math.max(120, (W / 2) / cam.tzoom * 0.9);
+                const leashY = Math.max(120, (H / 2) / cam.tzoom * 0.9);
+                cam.tx = Math.max(b.cx - leashX, Math.min(b.cx + leashX, cam.tx));
+                cam.ty = Math.max(b.cy - leashY, Math.min(b.cy + leashY, cam.ty));
+            }
+
             function easeCam() {
-                if (panning) return;               // pan writes cam directly
+                clampCam(false);
+                if (panning) { clampCam(true); return; }   // pan writes cam directly
                 const k = 0.14;
                 cam.x += (cam.tx - cam.x) * k;
                 cam.y += (cam.ty - cam.y) * k;
@@ -1394,13 +1461,7 @@
             /* =================================================================
                BOOT
                ================================================================= */
-            const bootEl = document.getElementById('boot'), bootLog = document.getElementById('bootLog');
-            const lines = [
-                `> connecting to graph engine`,
-                `> loading <span class="ac">${N.length}</span> nodes · <span class="ac">${edges.length}</span> relationships`,
-                `> computing force layout … <span class="ok">converged</span>`,
-                `> <span class="ok">MATCH (you)-[:EXPLORE]->(garv)</span> ✓`
-            ];
+            const bootEl = document.getElementById('boot');
             const params = new URLSearchParams(location.search);
             const startId = params.get('node');
             const still = params.has('still');   // clean capture mode: no boot, no auto-open
@@ -1416,17 +1477,114 @@
                 if (still) return;
                 setTimeout(() => selectNode(startNode), reduce ? 0 : 620);
             }
+            /* The loader IS the product: a Cypher query types itself, then its result
+               graph assembles node by node behind the text, then hands off to the real one. */
             function runBoot() {
                 if (reduce || still) { bootEl.classList.add('done'); intro(); return; }
-                let i = 0;
-                (function next() {
-                    if (i >= lines.length) { setTimeout(() => { bootEl.classList.add('done'); intro(); }, 300); return; }
-                    const d = document.createElement('div'); d.innerHTML = lines[i++]; bootLog.appendChild(d);
-                    setTimeout(next, 340);
-                })();
+
+                const bq = document.getElementById('bootQ');
+                const bar = document.getElementById('bootBar');
+                const bn = document.getElementById('bootN'), be = document.getElementById('bootE');
+                const rdy = document.getElementById('bootRdy');
+                const bc = document.getElementById('bootCanvas'), bx = bc.getContext('2d');
+
+                // typed query, colored as it lands
+                const QUERY = [
+                    { t: 'MATCH ', c: 'kw' }, { t: '(garv:', c: 'var' }, { t: 'Engineer', c: 'var' }, { t: ')', c: 'var' },
+                    { t: '-[', c: '' }, { t: ':BUILT', c: 'rel' }, { t: ']->', c: '' }, { t: '(work)', c: 'var' },
+                    { t: '\nRETURN ', c: 'kw' }, { t: 'work', c: 'var' }, { t: ' ORDER BY ', c: 'kw' }, { t: 'curiosity ', c: 'var' },
+                    { t: 'DESC', c: 'kw' }
+                ];
+                const full = QUERY.map(s => s.t).join('');
+                function paint(upto) {
+                    let out = '', seen = 0;
+                    for (const s of QUERY) {
+                        if (seen >= upto) break;
+                        const take = Math.min(s.t.length, upto - seen);
+                        const txt = s.t.slice(0, take).replace(/</g, '&lt;');
+                        out += s.c ? `<span class="${s.c}">${txt}</span>` : txt;
+                        seen += take;
+                    }
+                    bq.innerHTML = out + '<span class="car"></span>';
+                }
+
+                // mini result-graph that builds itself behind the query
+                let bw = 0, bh = 0, bdpr = 1;
+                function bsize() {
+                    bdpr = Math.min(devicePixelRatio || 1, 2);
+                    bw = innerWidth; bh = innerHeight;
+                    bc.width = bw * bdpr; bc.height = bh * bdpr;
+                    bx.setTransform(bdpr, 0, 0, bdpr, 0, 0);
+                }
+                bsize();
+                const COLORS = Object.values(TYPES).map(t => t.c);
+                const R = Math.min(bw, bh) * (isMobile ? 0.34 : 0.3);
+                const seeds = Array.from({ length: 26 }, (_, i) => {
+                    const gold = i * 2.39996;                       // golden-angle scatter, never clumps
+                    const rad = R * Math.sqrt((i + 0.6) / 26);
+                    return {
+                        x: bw / 2 + Math.cos(gold) * rad,
+                        y: bh * 0.4 + Math.sin(gold) * rad * 0.8,
+                        r: i === 0 ? 13 : 3.4 + (i % 4),
+                        c: i === 0 ? '#eef1fb' : COLORS[i % COLORS.length],
+                        born: -1
+                    };
+                });
+                const links = seeds.slice(1).map((_, i) => ({ a: i + 1, b: i < 6 ? 0 : Math.max(0, i - 5), born: -1 }));
+
+                let t0 = performance.now(), done = false;
+                (function bframe(now) {
+                    const p = Math.min((now - t0) / 2200, 1);       // 0..1 progress
+                    const ease = 1 - Math.pow(1 - p, 2);
+                    paint(Math.floor(full.length * Math.min(1, p * 1.25)));
+                    bar.style.width = (p * 100) + '%';
+
+                    const nOn = Math.floor(ease * seeds.length);
+                    const eOn = Math.floor(ease * links.length);
+                    bn.textContent = Math.round(ease * N.length);
+                    be.textContent = Math.round(ease * edges.length);
+
+                    bx.clearRect(0, 0, bw, bh);
+                    bx.globalAlpha = 0.55 + 0.45 * ease;
+                    for (let i = 0; i < eOn; i++) {
+                        const l = links[i], a = seeds[l.a], b = seeds[l.b];
+                        if (l.born < 0) l.born = now;
+                        const g = Math.min(1, (now - l.born) / 260);   // edge draws in
+                        bx.strokeStyle = `rgba(150,165,255,${0.16 * g})`;
+                        bx.lineWidth = 1;
+                        bx.beginPath(); bx.moveTo(a.x, a.y);
+                        bx.lineTo(a.x + (b.x - a.x) * g, a.y + (b.y - a.y) * g);
+                        bx.stroke();
+                    }
+                    for (let i = 0; i < nOn; i++) {
+                        const s = seeds[i];
+                        if (s.born < 0) s.born = now;
+                        const g = Math.min(1, (now - s.born) / 320);
+                        const pop = g < 1 ? 1 + (1 - g) * 1.6 : 1;      // pop in
+                        const rr = s.r * pop;
+                        const gr = bx.createRadialGradient(s.x - rr * .4, s.y - rr * .4, 0, s.x, s.y, rr * 2.2);
+                        gr.addColorStop(0, hexA(s.c, .5 * g)); gr.addColorStop(1, hexA(s.c, 0));
+                        bx.fillStyle = gr; bx.beginPath(); bx.arc(s.x, s.y, rr * 2.2, 0, 6.2832); bx.fill();
+                        const b3 = rgb(s.c);
+                        const sp = bx.createRadialGradient(s.x - rr * .4, s.y - rr * .45, rr * .05, s.x, s.y, rr * 1.1);
+                        sp.addColorStop(0, `rgba(${Math.min(255, b3[0] + 95)},${Math.min(255, b3[1] + 95)},${Math.min(255, b3[2] + 95)},${g})`);
+                        sp.addColorStop(.5, `rgba(${b3[0]},${b3[1]},${b3[2]},${.95 * g})`);
+                        sp.addColorStop(1, `rgba(${b3[0] * .28 | 0},${b3[1] * .28 | 0},${b3[2] * .28 | 0},${.95 * g})`);
+                        bx.fillStyle = sp; bx.beginPath(); bx.arc(s.x, s.y, rr, 0, 6.2832); bx.fill();
+                    }
+                    bx.globalAlpha = 1;
+
+                    if (p < 1) requestAnimationFrame(bframe);
+                    else if (!done) {
+                        done = true;
+                        rdy.classList.add('on');
+                        setTimeout(() => { bootEl.classList.add('done'); intro(); }, 420);
+                    }
+                })(t0);
+                addEventListener('resize', bsize);
             }
             runBoot();
-            setTimeout(() => { if (!bootEl.classList.contains('done')) { bootEl.classList.add('done'); intro(); } }, 3600); // safety
+            setTimeout(() => { if (!bootEl.classList.contains('done')) { bootEl.classList.add('done'); intro(); } }, 4200); // safety
 
             // WIP popup: emerge from the badge once, for the first 15s
             const wipPop = document.getElementById('wipPop');
