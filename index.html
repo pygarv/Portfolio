@@ -154,42 +154,6 @@
         .hud-top > * { pointer-events: auto; }
         .hud-left { display: flex; align-items: center; gap: 12px; }
         .logo { font-family: var(--mono); font-weight: 600; font-size: 14px; letter-spacing: .04em; display: flex; align-items: center; gap: 9px; }
-        .wip {
-            font-family: var(--mono); font-size: 9.5px; letter-spacing: .14em; text-transform: uppercase;
-            color: var(--edu); border: 1px solid rgba(217, 164, 65, .35); background: rgba(217, 164, 65, .09);
-            border-radius: 40px; padding: 5px 11px; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px;
-        }
-        .wip { position: relative; }
-        .wip i { font-size: 9px; animation: blink 2.4s infinite; }
-        @media (max-width: 720px) {
-            .wip { font-size: 8px; padding: 4px 8px; letter-spacing: .1em; }
-            .wip-pop { left: auto; right: -8px; }
-            .wip-pop::before { left: auto; right: 26px; }
-        }
-
-        /* popup emerging from the WIP badge on entry */
-        .wip-pop {
-            position: absolute; top: calc(100% + 12px); left: 0; z-index: 300;
-            width: min(250px, 74vw); padding: 12px 14px; border-radius: 12px;
-            background: linear-gradient(140deg, rgba(217, 164, 65, .16), rgba(139, 92, 246, .16)), var(--panel);
-            border: 1px solid rgba(217, 164, 65, .4); color: var(--ink);
-            font-family: 'Inter', sans-serif; font-size: 12.5px; font-weight: 500; line-height: 1.5;
-            letter-spacing: 0; text-transform: none; white-space: normal;
-            backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-            box-shadow: 0 18px 40px rgba(0, 0, 0, .5);
-            opacity: 0; transform: translateY(-6px) scale(.94); transform-origin: top left;
-            pointer-events: none; visibility: hidden;
-        }
-        .wip-pop i { color: var(--edu); animation: none; font-size: 12.5px; margin-right: 4px; }
-        .wip-pop::before {
-            content: ''; position: absolute; top: -6px; left: 22px; width: 11px; height: 11px;
-            background: rgba(217, 164, 65, .16); border-left: 1px solid rgba(217, 164, 65, .4);
-            border-top: 1px solid rgba(217, 164, 65, .4); transform: rotate(45deg);
-            backdrop-filter: blur(14px);
-        }
-        .wip-pop.show { opacity: 1; transform: none; visibility: visible; pointer-events: auto; cursor: pointer; animation: wipIn .5s var(--ease); }
-        .wip-pop.hide { opacity: 0; transform: translateY(-6px) scale(.96); transition: opacity .5s, transform .5s; }
-        @keyframes wipIn { 0% { opacity: 0; transform: translateY(-8px) scale(.88); } 60% { transform: translateY(0) scale(1.02); } 100% { opacity: 1; transform: none; } }
         .logo .b { color: var(--role); }
         .logo .dotlive { width: 8px; height: 8px; border-radius: 50%; background: var(--skill); box-shadow: 0 0 10px var(--skill); animation: blink 2.2s infinite; }
         @keyframes blink { 50% { opacity: .35; } }
@@ -269,7 +233,7 @@
 
         /* ---------- hint ---------- */
         .hint {
-            position: fixed; right: 26px; bottom: 26px; z-index: 200;
+            position: fixed; right: 84px; bottom: 26px; z-index: 200;
             font-family: var(--mono); font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase;
             color: var(--faint); text-align: right; line-height: 2; transition: opacity .6s;
         }
@@ -384,6 +348,39 @@
         .lv-socials a { width: 50px; height: 50px; display: grid; place-items: center; border-radius: 12px; font-size: 19px; color: var(--muted); border: 1px solid var(--line); transition: .25s; }
         .lv-socials a:hover { color: var(--ink); border-color: var(--role); transform: translateY(-3px); }
 
+        /* apps link: small round button + one-time nudge */
+        .apps-fab {
+            position: fixed; right: 26px; bottom: 26px; z-index: 450;
+            width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center;
+            color: var(--ink); font-size: 15px; text-decoration: none;
+            background: var(--panel); border: 1px solid rgba(160, 170, 255, .3);
+            backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+            transition: .3s var(--ease);
+        }
+        .apps-fab:hover { background: var(--ink); color: #06060e; box-shadow: 0 0 26px rgba(139, 92, 246, .4); }
+        .apps-nudge {
+            position: fixed; right: 26px; bottom: 82px; z-index: 450; padding: 11px 16px; border-radius: 14px;
+            font-family: 'Inter', sans-serif; font-size: 13.5px; font-weight: 600; color: #fff; white-space: nowrap;
+            background: linear-gradient(135deg, #7c4dff, #3aa8d8);
+            border: 1px solid rgba(255, 255, 255, .35);
+            box-shadow: 0 0 0 0 rgba(124, 77, 255, .6), 0 16px 40px rgba(0, 0, 0, .55); cursor: pointer;
+            opacity: 0; transform: translateY(10px) scale(.94); transform-origin: bottom right; visibility: hidden;
+            transition: opacity .45s, transform .45s var(--ease), visibility .45s;
+        }
+        .apps-nudge::after {
+            content: ''; position: absolute; bottom: -6px; right: 17px; width: 11px; height: 11px;
+            background: #4f7be8; border-right: 1px solid rgba(255, 255, 255, .35); border-bottom: 1px solid rgba(255, 255, 255, .35);
+            transform: rotate(45deg);
+        }
+        .apps-nudge.show { opacity: 1; transform: none; visibility: visible; animation: nudgeGlow 2s ease-out infinite; }
+        .apps-fab.attn { border-color: #8b7bff; animation: fabRing 2s ease-out infinite; }
+        @keyframes nudgeGlow { 0% { box-shadow: 0 0 0 0 rgba(124, 77, 255, .65), 0 16px 40px rgba(0, 0, 0, .55); } 100% { box-shadow: 0 0 0 16px rgba(124, 77, 255, 0), 0 16px 40px rgba(0, 0, 0, .55); } }
+        @keyframes fabRing { 0% { box-shadow: 0 0 0 0 rgba(139, 123, 255, .7); } 100% { box-shadow: 0 0 0 14px rgba(139, 123, 255, 0); } }
+        @media (max-width: 720px) {
+            .apps-fab { right: 14px; bottom: 18px; width: 40px; height: 40px; }
+            .apps-nudge { right: 14px; bottom: 70px; }
+        }
+
         /* mobile note */
         .m-note {
             display: none; position: fixed; left: 50%; bottom: 74px; transform: translateX(-50%); z-index: 210;
@@ -444,7 +441,7 @@
 
         /* ---------- print = clean resume ---------- */
         @media print {
-            #graph, .bg-grid, .vignette, .grain, .cursor, .hud-top, .legend, .hint,
+            #graph, .bg-grid, .vignette, .grain, .cursor, .hud-top, .legend, .hint, .apps-fab, .apps-nudge,
             .m-note, .m-filter, .panel, #boot, .tip, #toast, .lv-close { display: none !important; }
             html, body { overflow: visible; height: auto; background: #fff; cursor: auto; }
             .listview { display: block !important; position: static; background: #fff; padding: 0; overflow: visible; }
@@ -483,9 +480,6 @@
     <div class="hud-top">
         <div class="hud-left">
             <a href="#" class="logo" id="logoHome"><span class="dotlive"></span> garv<span class="b">://</span>graph</a>
-            <span class="wip" id="wip"><i class="fa-solid fa-wrench"></i> work in progress
-                <span class="wip-pop" id="wipPop"><i class="fa-solid fa-robot"></i> Garv's agent is working on this website, not yet updated!</span>
-            </span>
         </div>
         <div class="search">
             <i class="fa-solid fa-magnifying-glass"></i>
@@ -495,7 +489,6 @@
         <div class="hud-right">
             <div class="count"><span>NODES <b id="nc">0</b></span><span>EDGES <b id="ec">0</b></span></div>
             <button class="pill" id="viewToggle"><i class="fa-solid fa-list"></i>&nbsp; Résumé view</button>
-            <a class="pill cta" href="https://drive.google.com/file/d/1-G5teGCGPKHuQjwUDiyJdXEEppXP21Rz/view?usp=sharing" target="_blank" rel="noopener">Download CV</a>
         </div>
     </div>
 
@@ -510,6 +503,9 @@
         <div><b>scroll</b> to zoom · <b>drag bg</b> to pan</div>
         <div><b>click</b> node to open</div>
     </div>
+
+    <a class="apps-fab" id="appsFab" href="https://apps.garvs.in" target="_blank" rel="noopener" aria-label="Things I build outside work" title="Things I build outside work"><i class="fa-solid fa-flask"></i></a>
+    <div class="apps-nudge" id="appsNudge">Things I build outside work!</div>
 
     <div class="m-note" id="mNote">tap a node to explore · pinch to zoom</div>
     <div class="tip" id="tip"></div>
@@ -579,6 +575,11 @@
                         <li>Migrated inference <b>Ollama → vLLM</b>: ~<b>5× lower latency</b>, higher throughput.</li>
                         <li>Designed <b>Neo4j</b> knowledge graphs (<b>4000+ nodes</b>/workflow) modeling entities & dependencies.</li>
                         <li>Built <b>GitHub Actions</b> CI + Python validators; <b>Renovate</b> dependency automation.</li>
+                        <li>Built deterministic <b>LangGraph</b> workflows with Postgres-backed checkpoints and human approval gates, so long-running runs pause and resume safely.</li>
+                        <li>Took technical ownership of an <b>AI video-generation platform</b> across frontend, backend and AI pipeline; cut time-to-playback for a five-minute video from <b>30-40 min to under 10 min</b>. Presented at the 7th AI4IA Conference.</li>
+                        <li>Built a <b>graph-based strategy and performance platform</b>: multimodal document extraction, safe KPI formula compiler, what-if simulation, cited natural-language Q&A.</li>
+                        <li>Built an <b>enterprise assistant</b> over ERP, CRM and productivity apps with nightly briefings and a real-time voice stack.</li>
+                        <li>Engineered resilient search with <b>circuit breakers</b> and <b>vLLM to Ollama</b> fallback, plus cross-source entity resolution with idempotent upserts.</li>
                     </ul>` }},
                 { id: 'r_intern', label: 'ML & DS Intern', type: 'role', r: 16, content: {
                     when: 'Mobius Networks · Jun - Oct 2025', tags: ['spaCy', 'Docker', 'DoWhy'],
@@ -591,9 +592,16 @@
 
                 // PROJECTS
                 { id: 'p_isave', label: 'iSave', type: 'project', r: 16, content: {
-                    when: 'Content Curation Engine · Live', tags: ['FastAPI', 'Celery', 'Redis', 'PostgreSQL', 'Whisper'],
-                    html: `<p>Async backend that ingests short-video media and queues audio jobs at scale. <b>faster-whisper</b> + GLM produce structured JSON summaries; a Postgres-backed weekly flow exports productivity notes.</p>`,
-                    links: [{ t: 'Live', i: 'fa-solid fa-arrow-up-right-from-square', u: 'https://isave.onrender.com' }] }},
+                    when: 'Multimodal Content Intelligence · Live', tags: ['FastAPI', 'Celery', 'Redis', 'PostgreSQL', 'Gemini', 'FFmpeg'],
+                    html: `<p>Turns saved short-video reels into something you actually revisit. Three tabs: <b>Knowledge</b> (structured notes), <b>Shopping</b> (product cards with purchase links) and <b>Maps</b> (place pins).</p>
+                    <ul>
+                        <li>Metadata-first classification (caption, hashtags), with an LLM on the transcript when confidence is low.</li>
+                        <li>Tiered extraction: transcript first, then <b>FFmpeg</b> scene-selected frames for a vision model, then full-video <b>Gemini</b> as fallback.</li>
+                        <li>Product research with Gemini; place enrichment through the Google Maps API.</li>
+                        <li>Async backend: <b>FastAPI</b>, <b>Celery + Redis</b>, <b>PostgreSQL</b>; weekly curation job exports notes.</li>
+                    </ul>`,
+                    lv: `Turns saved short-video reels into structured notes, shoppable product cards and map pins. Metadata-first classification with tiered multimodal extraction (transcript, <b>FFmpeg</b> frames, <b>Gemini</b>) on an async <b>FastAPI + Celery + Redis + PostgreSQL</b> backend.`,
+                    links: [{ t: 'Live', i: 'fa-solid fa-arrow-up-right-from-square', u: 'https://isave.garvs.in' }] }},
                 { id: 'p_logcls', label: 'Log Classifier', type: 'project', r: 15, content: {
                     when: 'Hybrid Log Classification', tags: ['BERT', 'LLM', 'FastAPI'],
                     html: `<p>Multi-stage classifier: rule-based parsing → BERT embeddings → LLM fallback. <b>95% accuracy</b>, <b>60% lower</b> processing time via staged inference. Deployed as a FastAPI microservice.</p>`,
@@ -609,7 +617,7 @@
                 { id: 'p_chat', label: 'ChatGPT Guide', type: 'project', r: 12, content: {
                     when: 'Multilingual Guide', tags: ['JavaScript', 'LLM'],
                     html: `<p>A lightweight multilingual guide to getting started with ChatGPT, with approachable prompts and tips for non-technical users, in multiple languages.</p>`,
-                    links: [{ t: 'Live', i: 'fa-solid fa-arrow-up-right-from-square', u: 'https://pygarv.github.io/chatgpt-guide/' }, { t: 'Code', i: 'fa-brands fa-github', u: 'https://github.com/pygarv/chatgpt-guide' }] }},
+                    links: [{ t: 'Live', i: 'fa-solid fa-arrow-up-right-from-square', u: 'https://apps.garvs.in/chatgpt-guide' }, { t: 'Code', i: 'fa-brands fa-github', u: 'https://github.com/pygarv/chatgpt-guide' }] }},
                 { id: 'p_hr', label: 'HR Dashboard', type: 'project', r: 12, content: {
                     when: 'HR Management · Live', tags: ['React', 'Vite', 'Tailwind'],
                     html: `<p>Responsive HR dashboard frontend that streamlines employee, recruitment, and payroll management with a clean, intuitive UI.</p>`,
@@ -626,7 +634,7 @@
                     <p>Also built the agent-routing layer: canonical output and agent schemas, embedding-based retrieval with similarity thresholding and negative-similarity gating, and a multi-stage intent-classification pipeline that keeps intent understanding separate from execution. LLMs served via Ollama then <b>vLLM</b>, search over <b>SearXNG</b>, with trace and provenance-aware processing for auditability.</p>`,
                     lv: `Pipeline that turns messy documents into a structured <b>knowledge graph</b>: OCR + LLM extraction, entity and process mining with NLP (<b>KeyBERT, spaCy</b>, fine-tuned BERT), and an embedding-based intent classifier that routes each request to the right agent, with full tracing for auditability.` }},
                 { id: 'p_ai4ia', label: 'ai4ia', type: 'project', r: 18, content: {
-                    when: 'Mobius Networks · AI for Information Accessibility', tags: ['FastAPI', 'Celery', 'ChromaDB', 'Docker'],
+                    when: 'Mobius Networks · AI for Information Accessibility · Live', tags: ['FastAPI', 'Celery', 'ChromaDB', 'Docker'],
                     html: `<p>Full-stack AI video-generation platform. <b>FastAPI</b> backend with <b>Celery + Redis</b> async workers, <b>PostgreSQL</b>, and a <b>ChromaDB</b> vector store.</p>
                     <ul>
                         <li>Ingest pipeline: auto-download source video/audio, transcribe, fragment, classify, embed for semantic retrieval.</li>
@@ -636,8 +644,12 @@
                         <li><b>JWT + Argon2</b> auth for secure API access.</li>
                         <li>Containerized the whole system with <b>Docker</b> for reproducible deploys.</li>
                         <li>Optimized throughput <b>~5x</b> by replacing brute-force scans with indexed vector search.</li>
+                        <li>Cut time-to-playback for a five-minute video from <b>30-40 min to under 10 min</b> with asset caching, a faster render pipeline, and progressive streaming of finished segments.</li>
+                        <li>Animated previously static slides using <b>HeyGen Hyperframes</b>.</li>
+                        <li>Presented at the <b>7th AI4IA Conference</b>.</li>
                     </ul>`,
-                    lv: `Full-stack AI video-generation platform (<b>FastAPI</b>, Celery + Redis workers, PostgreSQL, <b>ChromaDB</b>). Ingests and transcribes source media, runs semantic search over the corpus, and turns raw content into finished narrated, subtitled video. Dockerized, with a <b>~5x</b> throughput gain from indexed vector search.` }},
+                    lv: `Full-stack AI video-generation platform (<b>FastAPI</b>, Celery + Redis workers, PostgreSQL, <b>ChromaDB</b>). Ingests and transcribes source media, runs semantic search over the corpus, and turns raw content into finished narrated, subtitled video. Dockerized, with a <b>~5x</b> throughput gain from indexed vector search, and time-to-playback cut from 30-40 min to under 10 min via caching and progressive streaming.`,
+                    links: [{ t: 'Live', i: 'fa-solid fa-arrow-up-right-from-square', u: 'https://ai4ia.io' }] }},
                 { id: 'p_tsf', label: 'Time-Series Forecasting', type: 'project', r: 13, content: {
                     when: 'Mobius Networks · Deep-learning forecasting', tags: ['PyTorch', 'LSTM', 'CNN', 'Transformer'],
                     html: `<p>Implemented deep-learning forecasting models from scratch in <b>PyTorch</b> (<b>LSTM, 1D-CNN, 2D-CNN, Transformer</b>) and evaluated them across architectures to improve prediction reliability.</p>`,
@@ -646,6 +658,46 @@
                     when: 'Mobius Networks · Meta-learning', tags: ['PyTorch', 'Meta-Learning', 'GNN'],
                     html: `<p>Applied <b>Model-Agnostic Meta-Learning (MAML)</b> to graph neural networks with <b>learn2learn</b>, so a model adapts to new graph tasks from just a few examples.</p>`,
                     lv: `Meta-learning for graphs: applied <b>MAML</b> to graph neural networks with learn2learn, letting models adapt to new graph tasks from just a few examples.` }},
+
+                { id: 'p_mercer', label: 'Mercer', type: 'project', r: 18, content: {
+                    when: 'Mobius Networks · GTM automation platform', tags: ['LangGraph', 'PostgreSQL', 'vLLM', 'Pydantic'],
+                    html: `<p>Turns an offering into researched target accounts, contacts and evidence-grounded outreach drafts, with a human approving every send.</p>
+                    <ul>
+                        <li>Nine-stage <b>deterministic LangGraph</b> pipeline: plain function nodes, no autonomous agent handoffs. LLMs are bounded to extraction, classification and drafting, with <b>Pydantic</b> schemas controlling outputs.</li>
+                        <li><b>PostgreSQL</b> checkpoints and three human approval gates (<b>interrupt / resume</b>): runs pause for days and resume across processes.</li>
+                        <li>Eight-backend search chain with error-specific <b>circuit breakers</b> and <b>vLLM to Ollama</b> fallback.</li>
+                        <li>Cross-source <b>entity resolution</b> (domain and fuzzy matching, LLM tie-breaking, union-find clustering) with idempotent hash-based upserts.</li>
+                        <li>Budget caps checked before model calls, bounded concurrency, per-domain fetch limits.</li>
+                    </ul>`,
+                    lv: `Outbound research and outreach platform as a nine-stage deterministic <b>LangGraph</b> pipeline with <b>PostgreSQL</b> checkpoints and three human approval gates. Circuit-broken search chain with <b>vLLM</b>/Ollama fallback, cross-source entity resolution, idempotent upserts and pre-inference budget caps.` }},
+                { id: 'p_okr', label: 'Strategy & OKR Platform', type: 'project', r: 16, content: {
+                    when: 'Mobius Networks · Graph-based performance management', tags: ['Knowledge Graphs', 'Vision Models', 'LLMs'],
+                    html: `<p>Models objectives, key results, KPIs, initiatives and risks as a graph, with AI-assisted setup and analysis.</p>
+                    <ul>
+                        <li>Strategy document extraction (including scanned pages via <b>vision models</b>) that proposes cascading objectives, created only after human approval.</li>
+                        <li>CSV/ZIP KPI ingestion, a <b>safe formula compiler</b>, scoring bands and hierarchical roll-ups.</li>
+                        <li><b>What-if simulator</b> that changes hypothetical values without touching official records.</li>
+                        <li>Natural-language performance Q&A with citations and period comparisons.</li>
+                        <li>Risk detection, SLA-tracked ticketing, tenant isolation and scoped permissions.</li>
+                    </ul>`,
+                    lv: `Graph-based strategy and performance platform: multimodal document extraction with human-approved objective cascading, a safe KPI formula compiler, hierarchical roll-ups, a what-if simulator, cited natural-language Q&A, and tenant-isolated permissions.` }},
+                { id: 'p_brain', label: 'Enterprise Brain', type: 'project', r: 14, content: {
+                    when: 'Mobius Networks · Enterprise assistant', tags: ['Voice AI', 'Whisper', 'Pipecat', 'LLMs'],
+                    html: `<p>An assistant that connects to a company's ERP, CRM and productivity apps, retrieves data and performs tasks across them.</p>
+                    <ul>
+                        <li>Nightly background job summarizes what changed and delivers a morning briefing.</li>
+                        <li>Real-time voice stack: <b>Pipecat</b>, <b>Whisper</b>, <b>Kokoro</b> TTS, <b>Silero VAD</b> and <b>SpeechBrain ECAPA</b> speaker embeddings.</li>
+                    </ul>`,
+                    lv: `Enterprise assistant that connects to ERP, CRM and productivity apps to retrieve data and act on it, with nightly change briefings and a real-time voice stack (<b>Pipecat, Whisper, Kokoro, Silero VAD, SpeechBrain</b>).` }},
+                { id: 'h_hack', label: 'Hackathons', type: 'edu', r: 15, content: {
+                    when: 'Finalist · Selected · 2026', tags: ['Cybersecurity', 'Agents'],
+                    html: `<p>Building fast under pressure. Two hackathons in 2026: a national cybersecurity finalist run and a Google Buildathon idea selection. Open a child node for details.</p>` }},
+                { id: 'h_cyber', label: 'CyberQuest 2026', type: 'edu', r: 13, content: {
+                    when: 'Indian Army CyberQuest · Finalist · Oct 2026', tags: ['Cybersecurity', 'Automation'],
+                    html: `<p><b>Finalist</b> at the onsite hackathon (Oct 5-7). Built an automated platform that <b>detects software vulnerabilities, patches them, and re-tests</b> to confirm functionality still works. Entered with little security background and picked up the domain fast.</p>` }},
+                { id: 'h_gbuild', label: 'Google Buildathon 2026', type: 'edu', r: 13, content: {
+                    when: 'Google Buildathon · Idea selected · Nov 2026', tags: ['Agents', 'Shopping', 'iSave'],
+                    html: `<p>Idea <b>selected</b>. A conversational shopping assistant grounded in the structured <b>product cards</b> iSave extracts from saved reels. A shopping-specific extension of iSave.</p>` }},
 
                 // SKILL CATEGORIES
                 { id: 'c_lang', label: 'Languages', type: 'cat', r: 15, content: { html: `<p>The languages I build in day to day.</p>` } },
@@ -656,10 +708,10 @@
 
                 // SKILLS
                 ...['Python', 'C++', 'SQL', 'JavaScript'].map((s, i) => ({ id: 'sk_l' + i, label: s, type: 'skill', r: 9 })),
-                ...['FastAPI', 'Docker', 'Celery', 'Redis', 'Async', 'REST'].map((s, i) => ({ id: 'sk_b' + i, label: s, type: 'skill', r: 9 })),
+                ...['FastAPI', 'Docker', 'Celery', 'Redis', 'Async', 'REST', 'Pydantic'].map((s, i) => ({ id: 'sk_b' + i, label: s, type: 'skill', r: 9 })),
                 ...['PostgreSQL', 'ChromaDB', 'Neo4j'].map((s, i) => ({ id: 'sk_d' + i, label: s, type: 'skill', r: 9 })),
-                ...['LLMs', 'RAG', 'NLP', 'Knowledge Graphs', 'Causal Inference', 'LangChain', 'spaCy', 'scikit-learn', 'Keras', 'OpenCV', 'PyTorch'].map((s, i) => ({ id: 'sk_a' + i, label: s, type: 'skill', r: 9 })),
-                ...['Git', 'GitHub Actions', 'Renovate', 'vLLM', 'Jupyter'].map((s, i) => ({ id: 'sk_t' + i, label: s, type: 'skill', r: 9 })),
+                ...['LLMs', 'RAG', 'NLP', 'Knowledge Graphs', 'Causal Inference', 'LangChain', 'spaCy', 'scikit-learn', 'Keras', 'OpenCV', 'PyTorch', 'LangGraph', 'LlamaIndex', 'Flowise', 'Gemini'].map((s, i) => ({ id: 'sk_a' + i, label: s, type: 'skill', r: 9 })),
+                ...['Git', 'GitHub Actions', 'Renovate', 'vLLM', 'Jupyter', 'FFmpeg', 'React', 'Next.js'].map((s, i) => ({ id: 'sk_t' + i, label: s, type: 'skill', r: 9 })),
 
                 // EDUCATION
                 { id: 'edu', label: 'IIT Hyderabad', type: 'edu', r: 16, content: {
@@ -691,10 +743,10 @@
                 ['garv', 'ct_mail'], ['garv', 'ct_gh'], ['garv', 'ct_li'], ['garv', 'ct_ig'],
                 // cat -> skills
                 ['c_lang', 'sk_l0'], ['c_lang', 'sk_l1'], ['c_lang', 'sk_l2'], ['c_lang', 'sk_l3'],
-                ['c_back', 'sk_b0'], ['c_back', 'sk_b1'], ['c_back', 'sk_b2'], ['c_back', 'sk_b3'], ['c_back', 'sk_b4'], ['c_back', 'sk_b5'],
+                ['c_back', 'sk_b0'], ['c_back', 'sk_b1'], ['c_back', 'sk_b2'], ['c_back', 'sk_b3'], ['c_back', 'sk_b4'], ['c_back', 'sk_b5'], ['c_back', 'sk_b6'],
                 ['c_data', 'sk_d0'], ['c_data', 'sk_d1'], ['c_data', 'sk_d2'],
-                ['c_ai', 'sk_a0'], ['c_ai', 'sk_a1'], ['c_ai', 'sk_a2'], ['c_ai', 'sk_a3'], ['c_ai', 'sk_a4'], ['c_ai', 'sk_a5'], ['c_ai', 'sk_a6'], ['c_ai', 'sk_a7'], ['c_ai', 'sk_a8'], ['c_ai', 'sk_a9'], ['c_ai', 'sk_a10'],
-                ['c_tools', 'sk_t0'], ['c_tools', 'sk_t1'], ['c_tools', 'sk_t2'], ['c_tools', 'sk_t3'], ['c_tools', 'sk_t4'],
+                ['c_ai', 'sk_a0'], ['c_ai', 'sk_a1'], ['c_ai', 'sk_a2'], ['c_ai', 'sk_a3'], ['c_ai', 'sk_a4'], ['c_ai', 'sk_a5'], ['c_ai', 'sk_a6'], ['c_ai', 'sk_a7'], ['c_ai', 'sk_a8'], ['c_ai', 'sk_a9'], ['c_ai', 'sk_a10'], ['c_ai', 'sk_a11'], ['c_ai', 'sk_a12'], ['c_ai', 'sk_a13'], ['c_ai', 'sk_a14'],
+                ['c_tools', 'sk_t0'], ['c_tools', 'sk_t1'], ['c_tools', 'sk_t2'], ['c_tools', 'sk_t3'], ['c_tools', 'sk_t4'], ['c_tools', 'sk_t5'], ['c_tools', 'sk_t6'], ['c_tools', 'sk_t7'],
                 // project -> skills (cross links = real graph)
                 ['p_isave', 'sk_b0'], ['p_isave', 'sk_b2'], ['p_isave', 'sk_b3'], ['p_isave', 'sk_d0'],
                 ['p_logcls', 'sk_b0'], ['p_logcls', 'sk_a0'], ['p_logcls', 'sk_a7'],
@@ -708,6 +760,12 @@
                 ['p_ai4ia', 'r_aiml'], ['p_ai4ia', 'sk_b0'], ['p_ai4ia', 'sk_b1'], ['p_ai4ia', 'sk_b2'], ['p_ai4ia', 'sk_b3'], ['p_ai4ia', 'sk_d0'], ['p_ai4ia', 'sk_d1'],
                 ['p_tsf', 'r_aiml'], ['p_tsf', 'sk_a10'],
                 ['p_maml', 'r_aiml'], ['p_maml', 'sk_a10'],
+                ['p_mercer', 'garv'], ['p_mercer', 'r_aiml'], ['p_mercer', 'sk_a11'], ['p_mercer', 'sk_d0'], ['p_mercer', 'sk_b6'], ['p_mercer', 'sk_t3'], ['p_mercer', 'sk_a0'],
+                ['p_okr', 'garv'], ['p_okr', 'r_aiml'], ['p_okr', 'sk_a3'], ['p_okr', 'sk_a0'], ['p_okr', 'sk_b6'],
+                ['p_brain', 'garv'], ['p_brain', 'r_aiml'], ['p_brain', 'sk_a0'],
+                ['h_hack', 'garv'], ['h_cyber', 'h_hack'], ['h_gbuild', 'h_hack'], ['h_gbuild', 'p_isave'],
+                ['p_isave', 'sk_t5'], ['p_isave', 'sk_a14'], ['p_ai4ia', 'sk_t5'], ['p_chat', 'sk_a12'],
+                ['p_hr', 'sk_t6'], ['r_aiml', 'sk_a11'], ['r_aiml', 'sk_a13'],
                 // role -> skills
                 ['r_aiml', 'sk_b0'], ['r_aiml', 'sk_a1'], ['r_aiml', 'sk_t3'], ['r_aiml', 'sk_d2'], ['r_aiml', 'sk_d1'], ['r_aiml', 'sk_a0'],
                 ['r_intern', 'sk_a6'], ['r_intern', 'sk_a4'], ['r_intern', 'sk_b1'],
@@ -1406,13 +1464,14 @@
                ================================================================= */
             const listview = document.getElementById('listview');
             const roles = N.filter(n => n.type === 'role');
-            const projs = N.filter(n => n.type === 'project');
+            const PORDER = ['p_ai4ia', 'p_mercer', 'p_okr', 'p_brain', 'p_isave', 'p_foraging', 'p_tsf', 'p_maml', 'p_causal', 'p_logcls', 'p_gyro', 'p_chat', 'p_hr', 'p_bh'];
+            const projs = N.filter(n => n.type === 'project').sort((a, b) => PORDER.indexOf(a.id) - PORDER.indexOf(b.id));
             const skillCats = [
                 ['Languages', ['Python', 'C++', 'SQL', 'JavaScript']],
-                ['Backend / Systems', ['FastAPI', 'REST APIs', 'Async', 'Docker', 'Celery', 'Redis', 'Batching', 'Retries']],
+                ['Backend / Systems', ['FastAPI', 'REST APIs', 'Async', 'Docker', 'Celery', 'Redis', 'Batching', 'Retries', 'Pydantic']],
                 ['Data Systems', ['PostgreSQL', 'ChromaDB', 'Neo4j']],
-                ['AI / ML', ['LLMs', 'RAG', 'NLP', 'Knowledge Graphs', 'Causal Inference', 'PyTorch', 'LangChain', 'spaCy', 'scikit-learn', 'Keras', 'pgmpy', 'OpenCV']],
-                ['Tooling', ['Git', 'GitHub Actions', 'Renovate', 'vLLM', 'Jupyter']]
+                ['AI / ML', ['LLMs', 'RAG', 'NLP', 'Knowledge Graphs', 'Causal Inference', 'PyTorch', 'LangChain', 'spaCy', 'scikit-learn', 'Keras', 'pgmpy', 'OpenCV', 'LangGraph', 'LlamaIndex', 'Flowise', 'Gemini']],
+                ['Tooling', ['Git', 'GitHub Actions', 'Renovate', 'vLLM', 'Jupyter', 'FFmpeg', 'React', 'Next.js']]
             ];
             listview.innerHTML = `
                 <button class="pill lv-close" id="lvClose"><i class="fa-solid fa-diagram-project"></i>&nbsp; Back to graph</button>
@@ -1446,6 +1505,13 @@
                             <li><b>Multimedia Head</b>, Student Gymkhana Media Council</li>
                             <li><b>Multimedia Head</b>, Ek Bharat Shreshtha Bharat (EBSB)</li>
                             <li><b>Media &amp; PR Core</b>, Cepheid (Astronomy Club)</li>
+                        </ul></div>
+                    </div>
+                    <div class="lv-sec">
+                        <h2>Hackathons</h2>
+                        <div class="lv-item"><ul>
+                            <li><b>Finalist</b>, Indian Army CyberQuest 2026: automated vulnerability detection, patching and re-testing platform</li>
+                            <li><b>Idea selected</b>, Google Buildathon 2026: conversational shopping assistant over structured product cards</li>
                         </ul></div>
                     </div>
                     <div class="lv-sec">
@@ -1610,17 +1676,17 @@
             runBoot();
             setTimeout(() => { if (!bootEl.classList.contains('done')) { bootEl.classList.add('done'); intro(); } }, 4200); // safety
 
-            // WIP popup: emerge from the badge once, for the first 15s
-            const wipPop = document.getElementById('wipPop');
-            let wipShown = false;
-            function showWipPop() {
-                if (wipShown || still) return; wipShown = true;
-                wipPop.classList.add('show');
-                const t = setTimeout(hideWipPop, 15000);
-                wipPop.addEventListener('click', () => { clearTimeout(t); hideWipPop(); }, { once: true });
-            }
-            function hideWipPop() { wipPop.classList.remove('show'); wipPop.classList.add('hide'); }
-            setTimeout(showWipPop, reduce ? 200 : 1900); // after boot fades
+            // apps nudge: after 10s on the graph view, show once, auto-hide
+            const nudge = document.getElementById('appsNudge');
+            const fab = document.getElementById('appsFab');
+            const hideNudge = () => { nudge.classList.remove('show'); fab.classList.remove('attn'); };
+            nudge.addEventListener('click', () => { hideNudge(); window.open('https://apps.garvs.in', '_blank', 'noopener'); });
+            fab.addEventListener('click', hideNudge);
+            if (!still) setTimeout(() => {
+                if (listview.classList.contains('open')) return;
+                nudge.classList.add('show'); fab.classList.add('attn');
+                setTimeout(hideNudge, 20000);
+            }, 10000);
 
             addEventListener('resize', () => {
                 if (touched) {   // user is driving the camera: only refit an open hub panel
